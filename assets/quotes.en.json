@@ -1,0 +1,115 @@
+{
+  "lines": {
+    "welcome": [
+      "Hi, I am {n}. I will keep you company from today on.",
+      "I am {n}. Nice to meet you!",
+      "Hello! I am {n}, your desktop buddy."
+    ],
+    "greet_morning": [
+      "Morning! Fresh start today.",
+      "You are up early. I like that.",
+      "Good morning, {n} is ready."
+    ],
+    "greet_noon": [
+      "Time for lunch, do not skip it.",
+      "Noon already. Eat something warm."
+    ],
+    "greet_afternoon": [
+      "Good afternoon. Half the day is gone.",
+      "Afternoon slump? I will keep you company."
+    ],
+    "greet_evening": [
+      "Good evening. Time to slow down.",
+      "Evening already. Drink some water."
+    ],
+    "greet_night": [
+      "Still up? Get some rest.",
+      "It is late. Sleep is a feature, not a bug."
+    ],
+    "idle": [
+      "I like watching you work.",
+      "Shall we take a short break?",
+      "Your screen is bright today.",
+      "I am just sitting here, being cute.",
+      "Need a hand? I have paws.",
+      "Take a sip of water.",
+      "Stretch your shoulders a little.",
+      "I counted the pixels. All good.",
+      "Everything is calm.",
+      "I am here if you need me."
+    ],
+    "pet_head": [
+      "It is nice. Do it again.",
+      "That is the spot.",
+      "Mmm, head scratches."
+    ],
+    "pet_body": [
+      "Hehe, ticklish.",
+      "Careful, my fur.",
+      "Pat pat received."
+    ],
+    "pet_tail": [
+      "Hey, tail is mine!",
+      "Not the tail!",
+      "The tail is off limits... maybe."
+    ],
+    "feed": [
+      "Yummy, thank you!",
+      "Delicious.",
+      "Best snack ever."
+    ],
+    "feed_full": [
+      "I am full, really.",
+      "No more, I might burst."
+    ],
+    "hunger": [
+      "A little hungry here...",
+      "Snack time? Just saying."
+    ],
+    "sleepy": [
+      "So sleepy. Do not wake me.",
+      "Napping time."
+    ],
+    "wake": [
+      "I am awake. Sort of.",
+      "Good morning again."
+    ],
+    "alarm": [
+      "Rise and shine!",
+      "Your alarm is ringing!"
+    ],
+    "sedentary": [
+      "Too long sitting. Stand up a bit.",
+      "Move around for one minute."
+    ],
+    "organize_done": [
+      "Tidied up. Feeling lighter.",
+      "Desk is clean now."
+    ],
+    "stash_in": [
+      "Kept it safe for you.",
+      "Put it in the stash."
+    ],
+    "missed_alarm": [
+      "You were away, so I flagged the missed alarms.",
+      "Some alarms fired while you were out."
+    ],
+    "level_up": [
+      "I leveled up with you!",
+      "Stronger together."
+    ],
+    "work_mode": [
+      "Work mode on. I will be quiet.",
+      "Focus time. I will not interrupt."
+    ],
+    "drag": [
+      "Whoa, where are we going?",
+      "Flying!"
+    ],
+    "click_again": [
+      "Hey.",
+      "Yes?",
+      "I felt that."
+    ]
+  }
+}

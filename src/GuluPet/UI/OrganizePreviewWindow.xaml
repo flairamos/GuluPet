@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="GuluPet.UI.OrganizePreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="桌面整理" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Width="560" Height="540" SizeToContent="Manual">
+    <Grid Margin="18">
+        <Border Background="{StaticResource Bg}" CornerRadius="18" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" Effect="{StaticResource SoftShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="20,16,14,4" Background="Transparent"
+                      MouseLeftButtonDown="Header_MouseDown">
+                    <StackPanel>
+                        <TextBlock Text="桌面整理预览" Style="{StaticResource H1}" />
+                        <TextBlock x:Name="SummaryText" Style="{StaticResource Sub}" Margin="0,4,0,0"
+                                   Text="准备整理桌面散落的文件" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource IconBtn}"
+                            Click="Close_Click">
+                        <Path Data="{StaticResource IcoClose}" Fill="{StaticResource TextSub}" Stretch="Uniform"
+                              Width="11" Height="11" />
+                    </Button>
+                </Grid>
+
+                <Border Grid.Row="1" Style="{StaticResource SoftCard}" Margin="20,8,20,8" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock x:Name="CategoryText" Text="—" FontSize="12.5" TextWrapping="Wrap"
+                                   Foreground="{StaticResource Text}" />
+                        <TextBlock x:Name="TargetText" Style="{StaticResource Faint}" Margin="0,5,0,0"
+                                   Text="目标目录：" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="2" Margin="14,0,14,8" CornerRadius="14" Background="{StaticResource Card}"
+                        BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <ListBox x:Name="MoveList" Background="Transparent" BorderThickness="0"
+                             Padding="8,8,4,8" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding From}" Style="{StaticResource Faint}"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" CornerRadius="7" Background="{StaticResource BlueSoft}"
+                                            Padding="8,3" VerticalAlignment="Center" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding Category}" FontSize="11"
+                                                   Foreground="{StaticResource Blue}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <Grid Grid.Row="3" Margin="20,0,20,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="HintText" Style="{StaticResource Faint}" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,14,0"
+                               Text="只会移动文件，不会修改或删除任何内容；整理后可以一键撤销。" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="取消" Style="{StaticResource BtnBase}" Margin="0,0,8,0" Click="Close_Click" />
+                        <Button x:Name="ConfirmButton" Content="开始整理" Style="{StaticResource PrimaryBtn}"
+                                MinWidth="92" Click="Confirm_Click" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

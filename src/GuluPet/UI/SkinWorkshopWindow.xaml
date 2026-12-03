@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="GuluPet.UI.SkinWorkshopWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="形象工坊" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Width="820" Height="640">
+    <Grid Margin="18">
+        <Border Background="{StaticResource Bg}" CornerRadius="18" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" Effect="{StaticResource SoftShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="18,16,12,8" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="形象工坊" Style="{StaticResource H2}" />
+                        <TextBlock Style="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,3,0,0"
+                                   Text="选一个装着 PNG 的文件夹，文件名用 idle_00.png / walk_00.png 这样命名，工坊会自动归类并打包。" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource IconBtn}" VerticalAlignment="Top" Click="Close_Click">
+                        <Path Data="{StaticResource IcoClose}" Fill="{StaticResource TextSub}" Stretch="Uniform"
+                              Width="11" Height="11" />
+                    </Button>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="18,0,18,10">
+                    <Button Content="选择文件夹…" Style="{StaticResource PrimaryBtn}" Click="PickFolder_Click" />
+                    <TextBlock x:Name="FolderText" Style="{StaticResource Faint}" VerticalAlignment="Center"
+                               Margin="10,0,0,0" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                </StackPanel>
+
+                <Grid Grid.Row="2" Margin="18,0,18,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Background="{StaticResource Card}" CornerRadius="12" BorderBrush="{StaticResource Line}"
+                            BorderThickness="1" Padding="8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Name="SummaryText" Text="还没有选择文件夹" Style="{StaticResource Sub}"
+                                       Margin="6,4,6,8" />
+                            <ListBox x:Name="StateList" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                                     SelectionChanged="State_SelectionChanged" />
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Column="1" Margin="12,0,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Background="{StaticResource BgSoft}" CornerRadius="12" BorderBrush="{StaticResource Line}"
+                                BorderThickness="1" Padding="8">
+                            <Grid>
+                                <Image x:Name="PreviewImage" Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock x:Name="PreviewHint" Text="预览会显示在这里" Style="{StaticResource Faint}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock x:Name="PreviewStateText" Style="{StaticResource Faint}"
+                                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" />
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="名字" Style="{StaticResource Sub}" VerticalAlignment="Center" Width="40" />
+                                <TextBox x:Name="NameBox" Grid.Column="1" Padding="8,6" FontSize="12.5" />
+                                <TextBlock Text="id" Style="{StaticResource Sub}" Grid.Column="2" Margin="12,0,0,0"
+                                           VerticalAlignment="Center" Width="26" />
+                                <TextBox x:Name="IdBox" Grid.Column="3" Padding="8,6" FontSize="12.5" />
+                            </Grid>
+                            <TextBox x:Name="DescBox" Padding="8,6" FontSize="12.5" MinHeight="52"
+                                     TextWrapping="Wrap" AcceptsReturn="True"
+                                     ToolTip="一句话描述，会显示在设置中心的形象卡片上" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <StackPanel Grid.Row="3" Margin="18,0,18,16">
+                    <TextBlock x:Name="HintText" Style="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="文件名前缀决定状态：idle / walk / sleep / wake / happy / eat / alarm / drag / sad / jump，后面跟序号，例如 idle_00.png、idle_01.png。不认识的会被忽略。" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="导出 zip…" Style="{StaticResource GhostBtn}" Click="Export_Click" />
+                        <Button Content="直接导入并试试" Style="{StaticResource PrimaryBtn}" Margin="8,0,0,0"
+                                Click="Import_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

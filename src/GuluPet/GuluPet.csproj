@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <AssemblyName>GuluPet</AssemblyName>
+    <RootNamespace>GuluPet</RootNamespace>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <Company>GuluPet</Company>
+    <Product>咕噜桌宠</Product>
+    <AssemblyTitle>咕噜桌宠</AssemblyTitle>
+    <Description>咕噜桌宠 - 桌面宠物 / 闹钟提醒 / 轻量文件管理</Description>
+    <Copyright>Copyright © 2026 GuluPet</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1416;CS0169;CS0414;CS0219</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 美术资源位于仓库根目录 assets/，以链接方式内嵌到程序集中（单文件分发，按需解码） -->
+    <Resource Include="..\..\assets\**\*.png" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="..\..\assets\**\*.json" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="..\..\assets\**\*.ico" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
