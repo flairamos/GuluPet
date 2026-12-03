@@ -651,8 +651,27 @@ string tplDir = ArgValue(e.Args, "--make-skin-template");
                 menu.PlacementTarget = Pet;
                 menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
                 menu.IsOpen = true;
+                KickPopupRepaint(menu);
             }
             catch (Exception ex) { Log.Error("打开宠物菜单失败", ex); }
+        }
+
+        /// <summary>
+        /// 菜单第一次弹出时，软件渲染下偶尔整块是黑的（内容已经翻译过、尺寸也变了，弹出的分层窗口没重绘）。
+        /// 打开后强制失效并重排一次，第二次绘制就正常了。
+        /// </summary>
+        private static void KickPopupRepaint(System.Windows.Controls.ContextMenu menu)
+        {
+            if (menu == null) return;
+            menu.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    menu.UpdateLayout();
+                    menu.InvalidateVisual();
+                }
+                catch { }
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
 
         private void ShowTrayMenu()
