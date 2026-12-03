@@ -1,0 +1,319 @@
+{
+  "id": "mint",
+  "name": "薄荷团子",
+  "description": "凉丝丝的薄荷小团子，头顶的小嫩芽一晒太阳就精神。",
+  "version": 1,
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "display": {
+    "width": 208,
+    "height": 208
+  },
+  "anchor": {
+    "x": 256,
+    "y": 460
+  },
+  "hitAreas": {
+    "head": {
+      "x": 0.246,
+      "y": 0.098,
+      "w": 0.508,
+      "h": 0.494
+    },
+    "body": {
+      "x": 0.302,
+      "y": 0.548,
+      "w": 0.392,
+      "h": 0.348
+    },
+    "tail": {
+      "x": 0.61,
+      "y": 0.56,
+      "w": 0.19,
+      "h": 0.29
+    }
+  },
+  "states": {
+    "idle": {
+      "fps": 24,
+      "loop": true,
+      "frames": [
+        "idle_00.png",
+        "idle_01.png",
+        "idle_02.png",
+        "idle_03.png",
+        "idle_04.png",
+        "idle_05.png",
+        "idle_06.png",
+        "idle_07.png",
+        "idle_08.png",
+        "idle_09.png",
+        "idle_10.png",
+        "idle_11.png",
+        "idle_12.png",
+        "idle_13.png",
+        "idle_14.png",
+        "idle_15.png",
+        "idle_16.png",
+        "idle_17.png",
+        "idle_18.png",
+        "idle_19.png",
+        "idle_20.png",
+        "idle_21.png",
+        "idle_22.png",
+        "idle_23.png"
+      ]
+    },
+    "walk": {
+      "fps": 30,
+      "loop": true,
+      "frames": [
+        "walk_00.png",
+        "walk_01.png",
+        "walk_02.png",
+        "walk_03.png",
+        "walk_04.png",
+        "walk_05.png",
+        "walk_06.png",
+        "walk_07.png",
+        "walk_08.png",
+        "walk_09.png",
+        "walk_10.png",
+        "walk_11.png",
+        "walk_12.png",
+        "walk_13.png",
+        "walk_14.png",
+        "walk_15.png",
+        "walk_16.png",
+        "walk_17.png",
+        "walk_18.png",
+        "walk_19.png",
+        "walk_20.png",
+        "walk_21.png",
+        "walk_22.png",
+        "walk_23.png"
+      ]
+    },
+    "sleep": {
+      "fps": 9,
+      "loop": true,
+      "frames": [
+        "sleep_00.png",
+        "sleep_01.png",
+        "sleep_02.png",
+        "sleep_03.png",
+        "sleep_04.png",
+        "sleep_05.png",
+        "sleep_06.png",
+        "sleep_07.png",
+        "sleep_08.png",
+        "sleep_09.png",
+        "sleep_10.png",
+        "sleep_11.png"
+      ]
+    },
+    "wake": {
+      "fps": 30,
+      "loop": false,
+      "frames": [
+        "wake_00.png",
+        "wake_01.png",
+        "wake_02.png",
+        "wake_03.png",
+        "wake_04.png",
+        "wake_05.png",
+        "wake_06.png",
+        "wake_07.png",
+        "wake_08.png",
+        "wake_09.png",
+        "wake_10.png",
+        "wake_11.png",
+        "wake_12.png",
+        "wake_13.png",
+        "wake_14.png",
+        "wake_15.png"
+      ]
+    },
+    "happy": {
+      "fps": 30,
+      "loop": false,
+      "frames": [
+        "happy_00.png",
+        "happy_01.png",
+        "happy_02.png",
+        "happy_03.png",
+        "happy_04.png",
+        "happy_05.png",
+        "happy_06.png",
+        "happy_07.png",
+        "happy_08.png",
+        "happy_09.png",
+        "happy_10.png",
+        "happy_11.png",
+        "happy_12.png",
+        "happy_13.png",
+        "happy_14.png",
+        "happy_15.png",
+        "happy_16.png",
+        "happy_17.png",
+        "happy_18.png",
+        "happy_19.png",
+        "happy_20.png",
+        "happy_21.png"
+      ]
+    },
+    "eat": {
+      "fps": 30,
+      "loop": false,
+      "frames": [
+        "eat_00.png",
+        "eat_01.png",
+        "eat_02.png",
+        "eat_03.png",
+        "eat_04.png",
+        "eat_05.png",
+        "eat_06.png",
+        "eat_07.png",
+        "eat_08.png",
+        "eat_09.png",
+        "eat_10.png",
+        "eat_11.png",
+        "eat_12.png",
+        "eat_13.png",
+        "eat_14.png",
+        "eat_15.png",
+        "eat_16.png",
+        "eat_17.png",
+        "eat_18.png",
+        "eat_19.png",
+        "eat_20.png",
+        "eat_21.png",
+        "eat_22.png",
+        "eat_23.png",
+        "eat_24.png",
+        "eat_25.png",
+        "eat_26.png",
+        "eat_27.png"
+      ]
+    },
+    "alarm": {
+      "fps": 30,
+      "loop": true,
+      "frames": [
+        "alarm_00.png",
+        "alarm_01.png",
+        "alarm_02.png",
+        "alarm_03.png",
+        "alarm_04.png",
+        "alarm_05.png",
+        "alarm_06.png",
+        "alarm_07.png",
+        "alarm_08.png",
+        "alarm_09.png",
+        "alarm_10.png",
+        "alarm_11.png",
+        "alarm_12.png",
+        "alarm_13.png",
+        "alarm_14.png",
+        "alarm_15.png",
+        "alarm_16.png",
+        "alarm_17.png",
+        "alarm_18.png",
+        "alarm_19.png",
+        "alarm_20.png",
+        "alarm_21.png",
+        "alarm_22.png",
+        "alarm_23.png"
+      ]
+    },
+    "drag": {
+      "fps": 24,
+      "loop": true,
+      "frames": [
+        "drag_00.png",
+        "drag_01.png",
+        "drag_02.png",
+        "drag_03.png",
+        "drag_04.png",
+        "drag_05.png",
+        "drag_06.png",
+        "drag_07.png",
+        "drag_08.png",
+        "drag_09.png",
+        "drag_10.png",
+        "drag_11.png"
+      ]
+    },
+    "sad": {
+      "fps": 18,
+      "loop": false,
+      "frames": [
+        "sad_00.png",
+        "sad_01.png",
+        "sad_02.png",
+        "sad_03.png",
+        "sad_04.png",
+        "sad_05.png",
+        "sad_06.png",
+        "sad_07.png",
+        "sad_08.png",
+        "sad_09.png"
+      ]
+    },
+    "jump": {
+      "fps": 30,
+      "loop": false,
+      "frames": [
+        "jump_00.png",
+        "jump_01.png",
+        "jump_02.png",
+        "jump_03.png",
+        "jump_04.png",
+        "jump_05.png",
+        "jump_06.png",
+        "jump_07.png",
+        "jump_08.png",
+        "jump_09.png",
+        "jump_10.png",
+        "jump_11.png",
+        "jump_12.png",
+        "jump_13.png",
+        "jump_14.png",
+        "jump_15.png",
+        "jump_16.png",
+        "jump_17.png",
+        "jump_18.png",
+        "jump_19.png",
+        "jump_20.png",
+        "jump_21.png"
+      ]
+    }
+  },
+  "accessories": [
+    {
+      "id": "bow",
+      "name": "薄荷叶徽章",
+      "image": "acc_bow.png",
+      "x": 0.0,
+      "y": 0.0,
+      "scale": 1.0,
+      "rotation": 0
+    }
+  ],
+  "behaviors": [
+    {
+      "when": "hourly",
+      "state": "happy",
+      "line": "整点了，伸个懒腰吧。",
+      "everyMinutes": 55
+    },
+    {
+      "when": "idle_15m",
+      "state": "sleep",
+      "line": "",
+      "everyMinutes": 120
+    }
+  ]
+}

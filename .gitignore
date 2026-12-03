@@ -1,0 +1,24 @@
+# 构建产物
+src/**/bin/
+src/**/obj/
+dist/*
+
+# 发布产物（只提交这两个，其余 dist 内容仍然忽略）
+!dist/GuluPet.msi
+!dist/GuluPet-fx/
+dist/GuluPet-fx/*
+!dist/GuluPet-fx/GuluPet.exe
+!dist/GuluPet-fx/GuluPet-Dev.cer
+
+# 开发期临时文件
+_shots/
+*.user
+*.suo
+.vs/
+tools/__pycache__/
+*.wixpdb
+
+# 说明：
+#   dist/GuluPet/GuluPet.exe 是 175MB 的自包含版，超过 GitHub 单文件 100MB 限制，故不提交。
+#   仓库里提供的是 dist/GuluPet.msi（自包含安装包）与 dist/GuluPet-fx/GuluPet.exe（20MB 精简版）。
+#   想自己构建自包含版： powershell -File build.ps1

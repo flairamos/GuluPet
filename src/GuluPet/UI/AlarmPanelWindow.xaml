@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="GuluPet.UI.AlarmPanelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="闹钟" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Width="676" Height="612">
+    <Grid Margin="18">
+        <Border Background="{StaticResource Bg}" CornerRadius="18" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" Effect="{StaticResource SoftShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="20,15,14,6" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
+                    <StackPanel>
+                        <TextBlock Text="闹钟提醒" Style="{StaticResource H1}" />
+                        <TextBlock x:Name="SubText" Style="{StaticResource Sub}" Margin="0,3,0,0"
+                                   Text="宠物会用叫醒演出来提醒你" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource IconBtn}"
+                            Click="Close_Click">
+                        <Path Data="{StaticResource IcoClose}" Fill="{StaticResource TextSub}" Stretch="Uniform"
+                              Width="11" Height="11" />
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="16,4,16,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 列表 -->
+                    <Grid Grid.Column="0" Margin="0,0,10,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border Style="{StaticResource SoftCard}" Padding="12,9" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="下一个闹钟" Style="{StaticResource Faint}" />
+                                <TextBlock x:Name="NextText" Style="{StaticResource H2}" Margin="0,3,0,0" Text="暂无" />
+                            </StackPanel>
+                        </Border>
+
+                        <ListBox Grid.Row="1" x:Name="AlarmList" SelectionChanged="AlarmList_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource Text}" />
+                                                <Border Background="{StaticResource AccentSoft}" CornerRadius="6"
+                                                        Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                        Visibility="{Binding EnabledVisibility}">
+                                                    <TextBlock Text="已开启" FontSize="10.5"
+                                                               Foreground="{StaticResource AccentDark}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Schedule}" Style="{StaticResource Faint}"
+                                                       Margin="0,4,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource IconBtn}" Click="ToggleAlarm_Click"
+                                                    Tag="{Binding Alarm}" ToolTip="启用/停用">
+                                                <Path Data="{StaticResource IcoCheck}" Stretch="Uniform" Width="12" Height="12"
+                                                      Fill="{Binding ToggleBrush}" />
+                                            </Button>
+                                            <Button Style="{StaticResource IconBtn}" Click="DeleteAlarm_Click"
+                                                    Tag="{Binding Alarm}" ToolTip="删除">
+                                                <Path Data="{StaticResource IcoTrash}" Stretch="Uniform" Width="12" Height="12"
+                                                      Fill="{StaticResource Danger}" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Grid.Row="2" x:Name="EmptyHint" Style="{StaticResource Faint}" Margin="4,10,0,0"
+                                   Text="还没有闹钟，右侧可以新建一个。" />
+                    </Grid>
+
+                    <!-- 编辑区 -->
+                    <Border Grid.Column="1" Width="300" Background="{StaticResource Card}" CornerRadius="14"
+                            BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="16">
+                        <StackPanel>
+                            <TextBlock x:Name="EditorTitle" Text="新建闹钟" Style="{StaticResource H2}" />
+                            <TextBlock Text="名称" Style="{StaticResource Sub}" Margin="0,14,0,6" />
+                            <TextBox x:Name="LabelBox" Text="起床" MaxLength="20" />
+
+                            <TextBlock Text="重复" Style="{StaticResource Sub}" Margin="0,14,0,6" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="OnceRadio" Content="单次" Style="{StaticResource ChipRadio}"
+                                             Checked="Kind_Changed" />
+                                <RadioButton x:Name="WeeklyRadio" Content="按周重复" Style="{StaticResource ChipRadio}"
+                                             Checked="Kind_Changed" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="OnceSection" Margin="0,12,0,0">
+                                <TextBlock Text="日期" Style="{StaticResource Sub}" Margin="0,0,0,6" />
+                                <TextBox x:Name="DateBox" Text="" />
+                            </StackPanel>
+
+                            <StackPanel x:Name="WeeklySection" Margin="0,12,0,0" Visibility="Collapsed">
+                                <TextBlock Text="星期几（可多选）" Style="{StaticResource Sub}" Margin="0,0,0,6" />
+                                <WrapPanel x:Name="DayPanel" />
+                            </StackPanel>
+
+                            <TextBlock Text="时间（24 小时制）" Style="{StaticResource Sub}" Margin="0,12,0,6" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox x:Name="HourBox" Width="66" Text="08" MaxLength="2" TextAlignment="Center" />
+                                <TextBlock Text=":" VerticalAlignment="Center" Margin="8,0" FontSize="15" />
+                                <TextBox x:Name="MinuteBox" Width="66" Text="00" MaxLength="2" TextAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="ErrorText" Foreground="{StaticResource Danger}" FontSize="11.5"
+                                       TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0" HorizontalAlignment="Right">
+                                <Button x:Name="CancelEditButton" Content="取消" Style="{StaticResource BtnBase}"
+                                        Margin="0,0,8,0" Click="CancelEdit_Click" Visibility="Collapsed" />
+                                <Button x:Name="SaveButton" Content="保存闹钟" Style="{StaticResource PrimaryBtn}"
+                                        MinWidth="96" Click="Save_Click" />
+                            </StackPanel>
+
+                            <Border Background="{StaticResource WarnSoft}" CornerRadius="10" Padding="10,8" Margin="0,16,0,0">
+                                <TextBlock x:Name="SoundHint" FontSize="11" Foreground="#8A6A2F" TextWrapping="Wrap"
+                                           Text="提醒声音默认关闭，可在「设置 · 提醒」中开启。" LineHeight="17" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

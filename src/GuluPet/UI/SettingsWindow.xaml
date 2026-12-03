@@ -1,0 +1,727 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="GuluPet.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Width="760" Height="620">
+    <Grid Margin="18">
+        <Border Background="{StaticResource Bg}" CornerRadius="18" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" Effect="{StaticResource SoftShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="20,15,14,10" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
+                    <StackPanel>
+                        <TextBlock Text="设置中心" Style="{StaticResource H1}" />
+                        <TextBlock Text="所有数据都保存在本机，不会上传任何内容" Style="{StaticResource Sub}"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource IconBtn}"
+                            Click="Close_Click">
+                        <Path Data="{StaticResource IcoClose}" Fill="{StaticResource TextSub}" Stretch="Uniform"
+                              Width="11" Height="11" />
+                    </Button>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="16,0,16,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左侧导航 -->
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <ListBox x:Name="NavList" SelectionChanged="Nav_SelectionChanged" BorderThickness="0"
+                                 Background="Transparent">
+                            <ListBoxItem Content="通用" Tag="general" />
+                            <ListBoxItem Content="快捷键" Tag="hotkeys" />
+                            <ListBoxItem Content="提醒" Tag="alarm" />
+                            <ListBoxItem Content="健康" Tag="health" />
+                            <ListBoxItem Content="专注" Tag="focus" />
+                            <ListBoxItem Content="整理规则" Tag="files" />
+                            <ListBoxItem Content="形象管理" Tag="skin" />
+                            <ListBoxItem Content="对话" Tag="chat" />
+                            <ListBoxItem Content="扩展" Tag="extra" />
+                            <ListBoxItem Content="关于与数据" Tag="about" />
+                        </ListBox>
+                    </StackPanel>
+
+                    <!-- 右侧内容 -->
+                    <Border Grid.Column="1" Background="{StaticResource Card}" CornerRadius="14"
+                            BorderBrush="{StaticResource Line}" BorderThickness="1">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,16,14,16">
+                            <Grid>
+                                <!-- ===================== 通用 ===================== -->
+                                <StackPanel x:Name="PanelGeneral">
+                                    <TextBlock Text="通用" Style="{StaticResource H2}" Margin="0,0,0,12" />
+
+                                    <TextBlock Text="宠物名字" Style="{StaticResource Sub}" />
+                                    <TextBox x:Name="NameBox" Margin="0,6,0,0" MaxLength="12" />
+                                    <TextBlock Text="气泡台词里会用到这个名字。" Style="{StaticResource Faint}"
+                                               Margin="0,5,0,0" />
+
+                                    <TextBlock Text="宠物大小" Style="{StaticResource Sub}" Margin="0,16,0,6" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="SizeSmall" Content="小巧" Style="{StaticResource ChipRadio}"
+                                                     Tag="0.85" Checked="Size_Checked" />
+                                        <RadioButton x:Name="SizeNormal" Content="标准" Style="{StaticResource ChipRadio}"
+                                                     Tag="1.0" Checked="Size_Checked" />
+                                        <RadioButton x:Name="SizeLarge" Content="大一些" Style="{StaticResource ChipRadio}"
+                                                     Tag="1.2" Checked="Size_Checked" />
+                                    </StackPanel>
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,16" />
+
+                                    <CheckBox x:Name="TopmostChk" Style="{StaticResource ToggleSwitch}" Content="窗口置顶显示"
+                                              Margin="0,0,0,12" />
+                                    <CheckBox x:Name="ClickThroughChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="鼠标穿透（宠物不遮挡点击）" Margin="0,0,0,4" />
+                                    <TextBlock Text="开启后宠物完全不响应鼠标，只能从托盘菜单关闭该模式。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,12" />
+                                    <CheckBox x:Name="BubbleChk" Style="{StaticResource ToggleSwitch}" Content="显示对话气泡"
+                                              Margin="0,0,0,12" />
+                                    <CheckBox x:Name="FullscreenChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="全屏游戏/视频时自动隐藏" Margin="0,0,0,12" />
+                                    <CheckBox x:Name="HardwareChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="硬件加速渲染（显存换流畅，默认关闭）" Margin="0,0,0,4" />
+                                    <TextBlock Text="默认软件渲染：内存占用低，动画在无独显/远程桌面上更稳；改动后需重启生效。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,12" TextWrapping="Wrap" />
+                                    <CheckBox x:Name="DropGroundChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="松手后落回桌面（默认固定在松手位置）" Margin="0,0,0,4" />
+                                    <TextBlock Text="关闭时，把咕噜拖到屏幕任何位置松手，它就待在那里不再下落。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,12" TextWrapping="Wrap" />
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="界面语言" Style="{StaticResource Sub}" VerticalAlignment="Center"
+                                                   Width="100" />
+                                        <Button x:Name="LangZhBtn" Content="中文" Style="{StaticResource BtnBase}"
+                                                MinWidth="76" Click="LangZh_Click" />
+                                        <Button x:Name="LangEnBtn" Content="English" Style="{StaticResource BtnBase}"
+                                                MinWidth="90" Margin="8,0,0,0" Click="LangEn_Click" />
+                                    </StackPanel>
+                                    <TextBlock Text="切换后整个界面立即变语言（菜单、面板、对话框、通知都跟着变），不需要重启。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,12" TextWrapping="Wrap" />
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="动画帧率上限" Style="{StaticResource Sub}" VerticalAlignment="Center"
+                                                   Width="100" />
+                                        <TextBox x:Name="AnimFpsBox" Width="64" TextAlignment="Center" />
+                                        <TextBlock Text="帧/秒（10–30）" Style="{StaticResource Sub}"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="形象包已经补帧到 30fps；调低到 15 更省电，动画时长不变，只是没那么顺。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,12" TextWrapping="Wrap" />
+                                    <CheckBox x:Name="EdgeSnapChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="拖到屏幕边缘时自动贴边" Margin="0,0,0,4" />
+                                    <CheckBox x:Name="DoubleClickChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="双击宠物打开档案（长按 0.6 秒是摸头）" Margin="0,0,0,4" />
+                                    <CheckBox x:Name="WorkModeChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="工作模式（暂停主动演出与声音）" Margin="0,0,0,4" />
+                                    <TextBlock Text="闹钟等你自己设置的提醒仍会正常触发。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,12" />
+                                    <CheckBox x:Name="AutoStartChk" Style="{StaticResource ToggleSwitch}" Content="开机自动启动"
+                                              Margin="0,0,0,12" />
+                                    <CheckBox x:Name="LocalStatsChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="记录本地使用统计（仅存本机，不上传）" />
+                                </StackPanel>
+
+                                <!-- ===================== 快捷键 ===================== -->
+                                <StackPanel x:Name="PanelHotKeys" Visibility="Collapsed">
+                                    <TextBlock Text="全局快捷键" Style="{StaticResource H2}" Margin="0,0,0,4" />
+                                    <TextBlock Text="在任何程序里都能唤出咕噜。点一下输入框，直接按你想用的组合键即可录入。"
+                                               Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,12" />
+                                    <CheckBox x:Name="HotKeyEnabledChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="启用全局快捷键" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="截图" VerticalAlignment="Center" Style="{StaticResource Sub}" />
+                                        <TextBox x:Name="HkCaptureBox" Grid.Column="1" Tag="capture"
+                                                 PreviewKeyDown="HotKeyBox_PreviewKeyDown" GotFocus="HotKeyBox_GotFocus"
+                                                 LostFocus="HotKeyBox_LostFocus" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="贴图" VerticalAlignment="Center" Style="{StaticResource Sub}" />
+                                        <TextBox x:Name="HkPinBox" Grid.Column="1" Tag="pin"
+                                                 PreviewKeyDown="HotKeyBox_PreviewKeyDown" GotFocus="HotKeyBox_GotFocus"
+                                                 LostFocus="HotKeyBox_LostFocus" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="召唤 / 收起宠物" VerticalAlignment="Center" Style="{StaticResource Sub}" />
+                                        <TextBox x:Name="HkSummonBox" Grid.Column="1" Tag="summon"
+                                                 PreviewKeyDown="HotKeyBox_PreviewKeyDown" GotFocus="HotKeyBox_GotFocus"
+                                                 LostFocus="HotKeyBox_LostFocus" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="打开番茄钟" VerticalAlignment="Center" Style="{StaticResource Sub}" />
+                                        <TextBox x:Name="HkPomodoroBox" Grid.Column="1" Tag="pomodoro"
+                                                 PreviewKeyDown="HotKeyBox_PreviewKeyDown" GotFocus="HotKeyBox_GotFocus"
+                                                 LostFocus="HotKeyBox_LostFocus" />
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="打开待办" VerticalAlignment="Center" Style="{StaticResource Sub}" />
+                                        <TextBox x:Name="HkTodoBox" Grid.Column="1" Tag="todo"
+                                                 PreviewKeyDown="HotKeyBox_PreviewKeyDown" GotFocus="HotKeyBox_GotFocus"
+                                                 LostFocus="HotKeyBox_LostFocus" />
+                                    </Grid>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Button Content="恢复默认" Style="{StaticResource BtnBase}" Click="ResetHotKeys_Click" />
+                                        <Button Content="重新注册" Style="{StaticResource GhostBtn}" Margin="8,0,0,0"
+                                                Click="ReapplyHotKeys_Click" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="HotKeyStatusText" Style="{StaticResource Faint}" Margin="0,10,0,0"
+                                               TextWrapping="Wrap" />
+                                    <Border Background="{StaticResource WarnSoft}" CornerRadius="10" Padding="12,10" Margin="0,12,0,0">
+                                        <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="18"
+                                                   Text="如果某个键已被其他软件占用（例如 F1 被帮助文档抢占），这里会标出失败原因，换一个组合即可。录入时按 Esc 可以取消。" />
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- ===================== 提醒 ===================== -->
+                                <StackPanel x:Name="PanelAlarm" Visibility="Collapsed">
+                                    <TextBlock Text="提醒" Style="{StaticResource H2}" Margin="0,0,0,12" />
+
+                                    <TextBlock Text="贪睡时长（分钟，1-30）" Style="{StaticResource Sub}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBox x:Name="SnoozeBox" Width="80" TextAlignment="Center" />
+                                        <TextBlock Text="分钟" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                   Style="{StaticResource Sub}" />
+                                    </StackPanel>
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,16" />
+
+                                    <CheckBox x:Name="SoundChk" Style="{StaticResource ToggleSwitch}" Content="闹钟响铃（默认静音）"
+                                              Margin="0,0,0,12" />
+                                    <CheckBox x:Name="SleepWakeChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="睡眠唤醒（电脑睡眠时也尝试按时提醒）" Margin="0,0,0,4" />
+                                    <TextBlock x:Name="SleepWakeHint" Style="{StaticResource Faint}" Margin="47,0,0,12"
+                                               TextWrapping="Wrap"
+                                               Text="通过 Windows 计划任务在睡眠状态下唤醒并提醒；需要系统电源策略允许唤醒定时器，部分笔记本使用电池时会忽略唤醒。" />
+                                    <CheckBox x:Name="MissedChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="开机后提示关机期间错过的闹钟" Margin="0,0,0,12" />
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,4,0,16" />
+
+                                    <CheckBox x:Name="ToastChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="系统通知（到点用托盘气泡提示，即使宠物被挡住也不会漏）" Margin="0,0,0,14" />
+
+                                    <CheckBox x:Name="SedentaryChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="久坐提醒" Margin="0,0,0,8" />                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="每隔" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="SedentaryBox" Width="70" TextAlignment="Center" Margin="8,0" />
+                                        <TextBlock Text="分钟提醒一次（15-240）" Style="{StaticResource Sub}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,4,0,16" />
+
+                                    <TextBlock Text="从日历导入" Style="{StaticResource Sub}" Margin="0,0,0,6" />
+                                    <TextBlock Style="{StaticResource Faint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                               Text="支持 .ics（Outlook / Google 日历 / 苹果日历都能导出）。单次日程导成一次性闹钟，每周重复导成周重复闹钟；全天事件会跳过。" />
+                                    <Button Content="选择 .ics 文件…" Style="{StaticResource BtnBase}"
+                                            HorizontalAlignment="Left" Click="ImportIcs_Click" />
+
+                                    <Border Background="{StaticResource BlueSoft}" CornerRadius="10" Padding="12,10" Margin="0,18,0,0">
+                                        <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="18"
+                                                   Text="闹钟到达率目标 ≥99%：程序每 5 秒校验一次时间；因电脑关机错过的那一次会在下次启动时列出，不会假装响过。" />
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- ===================== 整理 ===================== -->
+                                <StackPanel x:Name="PanelFiles" Visibility="Collapsed">
+                                    <TextBlock Text="桌面整理" Style="{StaticResource H2}" Margin="0,0,0,12" />
+
+                                    <TextBlock Text="整理目标目录" Style="{StaticResource Sub}" />
+                                    <Grid Margin="0,6,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TidyRootBox" />
+                                        <Button Grid.Column="1" Content="浏览" Style="{StaticResource BtnBase}"
+                                                Margin="8,0,0,0" Click="BrowseTidy_Click" />
+                                        <Button Grid.Column="2" Content="打开" Style="{StaticResource GhostBtn}"
+                                                Margin="4,0,0,0" Click="OpenTidy_Click" />
+                                    </Grid>
+
+                                    <CheckBox x:Name="PreviewChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="整理前显示预览确认" Margin="0,16,0,4" />
+                                    <TextBlock Text="安全约束：只移动文件，不修改不删除内容，随时可撤销。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,10" />
+
+                                    <CheckBox x:Name="AutoOrgChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="离开电脑后自动整理桌面" Margin="0,4,0,4" />
+                                    <StackPanel Orientation="Horizontal" Margin="47,0,0,4">
+                                        <TextBlock Text="离开" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="AutoOrgMinutesBox" Width="64" TextAlignment="Center" Margin="8,0" />
+                                        <TextBlock Text="分钟后开始（5–240），回来会告诉你整理了几个文件"
+                                                   Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock Text="只在检测到你真的不在电脑前时动手，工作模式与勿扰时段不会触发；整理结果随时可撤销。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,10" TextWrapping="Wrap" />
+
+                                    <TextBlock Text="排除的扩展名（逗号分隔）" Style="{StaticResource Sub}" Margin="0,8,0,6" />
+                                    <TextBox x:Name="ExcludeBox" />
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,18" />
+
+                                    <TextBlock Text="文件箱存放位置" Style="{StaticResource Sub}" />
+                                    <Grid Margin="0,6,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="StashDirBox" IsReadOnly="True"
+                                                 ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                        <Button Grid.Column="1" Content="浏览" Style="{StaticResource BtnBase}"
+                                                Margin="8,0,0,0" Click="BrowseStash_Click" />
+                                        <Button Grid.Column="2" Content="打开" Style="{StaticResource GhostBtn}"
+                                                Margin="4,0,0,0" Click="OpenStash_Click" />
+                                        <Button Grid.Column="3" Content="默认" Style="{StaticResource GhostBtn}"
+                                                Margin="4,0,0,0" Click="ResetStash_Click" />
+                                    </Grid>
+                                    <TextBlock Text="换位置时会把文件箱里已有的文件一起搬过去，不会丢。"
+                                               Style="{StaticResource Faint}" Margin="0,5,0,0" TextWrapping="Wrap" />
+
+                                    <Border Background="{StaticResource BgSoft}" CornerRadius="12" Padding="14,12" Margin="0,18,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="整理统计" Style="{StaticResource Sub}" />
+                                            <TextBlock x:Name="StatsText" Style="{StaticResource H2}" Margin="0,4,0,0"
+                                                       Text="还没有整理记录" />
+                                            <Button x:Name="UndoBtn" Content="撤销上次整理" Style="{StaticResource BtnBase}"
+                                                    HorizontalAlignment="Left" Margin="0,10,0,0" Click="Undo_Click" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,18" />
+
+                                    <Grid>
+                                        <TextBlock Text="快捷目录" Style="{StaticResource Sub}" />
+                                        <Button Content="添加目录" Style="{StaticResource BtnBase}" HorizontalAlignment="Right"
+                                                Padding="10,4" FontSize="12" Click="AddQuickFolder_Click" />
+                                    </Grid>
+                                    <ItemsControl x:Name="QuickList" Margin="0,8,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{StaticResource BgSoft}" CornerRadius="9" Padding="10,7"
+                                                        Margin="0,0,0,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" FontSize="12.5" />
+                                                            <TextBlock Text="{Binding Path}" Style="{StaticResource Faint}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                            <Button Style="{StaticResource IconBtn}" Click="MoveQuickUp_Click"
+                                                                    Tag="{Binding}" ToolTip="上移">
+                                                                <Path Data="M8,3 L13,10 L3,10 Z" Fill="{StaticResource TextSub}"
+                                                                      Stretch="Uniform" Width="10" Height="10" />
+                                                            </Button>
+                                                            <Button Style="{StaticResource IconBtn}" Click="RemoveQuick_Click"
+                                                                    Tag="{Binding}" ToolTip="移除">
+                                                                <Path Data="{StaticResource IcoTrash}" Fill="{StaticResource Danger}"
+                                                                      Stretch="Uniform" Width="11" Height="11" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <!-- ===================== 形象 ===================== -->
+                                <StackPanel x:Name="PanelSkin" Visibility="Collapsed">
+                                    <TextBlock Text="形象管理" Style="{StaticResource H2}" Margin="0,0,0,4" />
+                                    <TextBlock Text="切换形象后，好感度、等级、共同天数等养成数据会完整保留。"
+                                               Style="{StaticResource Sub}" Margin="0,0,0,12" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <Button x:Name="ImportSkinButton" Content="导入形象包…"
+                                                Style="{StaticResource PrimaryBtn}" Click="ImportSkin_Click" />
+                                        <Button Content="形象工坊…" Style="{StaticResource GhostBtn}"
+                                                Margin="8,0,0,0" Click="OpenWorkshop_Click" />
+                                        <Button Content="打开形象包目录" Style="{StaticResource BtnBase}"
+                                                Margin="8,0,0,0" Click="OpenSkinDir_Click" />
+                                    </StackPanel>
+                                    <ItemsControl x:Name="SkinList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,10,10">
+                                                    <Button Style="{StaticResource CardButton}" Tag="{Binding Id}"
+                                                            Margin="0" Click="Skin_Click">
+                                                        <StackPanel Width="152">
+                                                            <Border Background="{StaticResource BgSoft}" CornerRadius="11"
+                                                                    Height="132" Margin="0,0,0,8">
+                                                                <Image Source="{Binding Preview}" Stretch="Uniform" Height="128" />
+                                                            </Border>
+                                                            <Grid>
+                                                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                                <Border Background="{StaticResource MintSoft}" CornerRadius="6"
+                                                                        Padding="6,1" HorizontalAlignment="Right"
+                                                                        Visibility="{Binding InUseVisibility}">
+                                                                    <TextBlock Text="使用中" FontSize="10"
+                                                                               Foreground="{StaticResource Mint}" />
+                                                                </Border>
+                                                            </Grid>
+                                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Faint}"
+                                                                       TextWrapping="Wrap" Margin="0,5,0,0" MaxHeight="46" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Border Background="{StaticResource AccentSoft}" CornerRadius="6"
+                                                            Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                            Margin="8,8,0,0" Visibility="{Binding ExternalVisibility}">
+                                                        <TextBlock Text="外部" FontSize="9.5"
+                                                                   Foreground="{StaticResource AccentDark}" />
+                                                    </Border>
+                                                    <Button Style="{StaticResource IconBtn}" Width="24" Height="24"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                            Margin="0,6,6,0" Tag="{Binding Id}"
+                                                            ToolTip="删除这个形象包" Click="DeleteSkin_Click"
+                                                            Visibility="{Binding DeleteVisibility}">
+                                                        <Path Data="{StaticResource IcoTrash}" Fill="{StaticResource Danger}"
+                                                              Stretch="Uniform" Width="10" Height="10" />
+                                                    </Button>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Background="{StaticResource BlueSoft}" CornerRadius="10" Padding="12,10" Margin="0,4,0,0">
+                                        <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="18"
+                                                   Text="形象包是一个 zip：根目录放 skin.json 与图片帧，声明式资源，不会执行任何脚本。导入时会校验帧数、尺寸与路径安全。" />
+                                    </Border>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                        <TextBlock Text="配饰" Style="{StaticResource Sub}" VerticalAlignment="Center"
+                                                   Width="52" />
+                                        <ComboBox x:Name="AccessoryCombo" Width="220" Padding="6,4"
+                                                  SelectionChanged="Accessory_Changed" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Faint}" Margin="52,6,0,0" TextWrapping="Wrap"
+                                               Text="配饰来自形象包里的 accessories 字段（会跟着宠物缩放），换形象后自动刷新。" />
+                                </StackPanel>
+
+                                <!-- ===================== 健康 ===================== -->
+                                <StackPanel x:Name="PanelHealth" Visibility="Collapsed">
+                                    <TextBlock Text="健康提醒" Style="{StaticResource H2}" Margin="0,0,0,4" />
+                                    <TextBlock Text="只在你在电脑前活动时累计；离开超过 2.5 分钟会自动重新计时。勿扰时段与工作模式下不会打扰。"
+                                               Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,14" />
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="WaterChk" Style="{StaticResource ToggleSwitch}"
+                                                  Content="喝水提醒" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="每" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                            <TextBox x:Name="WaterMinutesBox" Width="64" Margin="6,0" TextAlignment="Center" />
+                                            <TextBlock Text="分钟" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="EyeChk" Style="{StaticResource ToggleSwitch}"
+                                                  Content="护眼提醒（20-20-20）" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="每" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                            <TextBox x:Name="EyeMinutesBox" Width="64" Margin="6,0" TextAlignment="Center" />
+                                            <TextBlock Text="分钟" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,4,0,16" />
+
+                                    <CheckBox x:Name="DndChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="启用勿扰时段（到点自动安静）" Margin="0,0,0,8" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="从" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="DndStartBox" Grid.Column="1" Width="90" Margin="8,0"
+                                                 TextAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="到" Style="{StaticResource Sub}"
+                                                   VerticalAlignment="Center" Margin="10,0,0,0" />
+                                        <TextBox x:Name="DndEndBox" Grid.Column="3" Width="90" Margin="8,0"
+                                                 TextAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Text="格式 HH:mm，支持跨零点（例如 22:30 到 08:00）。默认关闭。"
+                                               Style="{StaticResource Faint}" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                                    <Border Background="{StaticResource BlueSoft}" CornerRadius="10" Padding="12,10" Margin="0,16,0,0">
+                                        <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="18"
+                                                   Text="这两个提醒都会由咕噜亲自说一句，默认开启；关掉后计时也一并停止，不会在背后跑。" />
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- ===================== 专注（番茄钟） ===================== -->
+                                <StackPanel x:Name="PanelFocus" Visibility="Collapsed">
+                                    <TextBlock Text="专注 · 番茄钟" Style="{StaticResource H2}" Margin="0,0,0,4" />
+                                    <TextBlock Text="专注一段时间后休息一下；专注期间咕噜会安静陪着你。"
+                                               Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,8,0">
+                                            <TextBlock Text="专注（分钟）" Style="{StaticResource Sub}" />
+                                            <TextBox x:Name="FocusMinutesBox" Margin="0,6,0,0" TextAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                            <TextBlock Text="短休（分钟）" Style="{StaticResource Sub}" />
+                                            <TextBox x:Name="ShortBreakBox" Margin="0,6,0,0" TextAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="长休（分钟）" Style="{StaticResource Sub}" />
+                                            <TextBox x:Name="LongBreakBox" Margin="0,6,0,0" TextAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="每完成几个番茄后进入长休" Style="{StaticResource Sub}" Margin="0,14,0,6" />
+                                    <TextBox x:Name="LongBreakEveryBox" Width="90" HorizontalAlignment="Left"
+                                             TextAlignment="Center" />
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,16" />
+
+                                    <CheckBox x:Name="AutoNextChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="自动开始下一阶段（专注↔休息）" Margin="0,0,0,12" />
+                                    <CheckBox x:Name="FocusSoundChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="阶段结束时响铃" Margin="0,0,0,4" />
+                                    <TextBlock Text="默认静音，只在阶段切换时提示一次。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,12" />
+
+                                    <Button Content="打开番茄钟面板" Style="{StaticResource BtnBase}"
+                                            HorizontalAlignment="Left" Margin="0,6,0,0" Click="OpenPomodoro_Click" />
+                                </StackPanel>
+
+                                <!-- ===================== 对话（AI） ===================== -->
+                                <StackPanel x:Name="PanelChat" Visibility="Collapsed">
+                                    <TextBlock Text="对话" Style="{StaticResource H2}" Margin="0,0,0,4" />
+                                    <TextBlock Text="默认用内置技能回复：完全本地、无需网络，回答都很短。填好 OpenAI 兼容接口后可换成 AI 回复。"
+                                               Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,14" />
+
+                                    <TextBlock Text="回复来源" Style="{StaticResource Sub}" Margin="0,0,0,6" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <RadioButton x:Name="ChatAutoRadio" Content="自动" Style="{StaticResource ChipRadio}"
+                                                     Tag="auto" Checked="ChatBackend_Checked" />
+                                        <RadioButton x:Name="ChatSkillRadio" Content="内置技能" Style="{StaticResource ChipRadio}"
+                                                     Tag="skill" Checked="ChatBackend_Checked" />
+                                        <RadioButton x:Name="ChatApiRadio" Content="接口" Style="{StaticResource ChipRadio}"
+                                                     Tag="api" Checked="ChatBackend_Checked" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="接口地址（OpenAI 兼容，例如 https://api.openai.com/v1）"
+                                               Style="{StaticResource Sub}" TextWrapping="Wrap" />
+                                    <TextBox x:Name="ApiBaseBox" Margin="0,6,0,12" />
+
+                                    <TextBlock Text="API Key（用 Windows DPAPI 加密后保存在本机）" Style="{StaticResource Sub}" />
+                                    <PasswordBox x:Name="ApiKeyBox" Margin="0,6,0,12" />
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="模型名" Style="{StaticResource Sub}" />
+                                            <TextBox x:Name="ApiModelBox" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                            <TextBlock Text="最长回复（字）" Style="{StaticResource Sub}" />
+                                            <TextBox x:Name="ApiTokensBox" Width="96" Margin="0,6,0,0" TextAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="自定义人设（可留空，默认使用内置的短回复人设）" Style="{StaticResource Sub}" />
+                                    <TextBox x:Name="SystemPromptBox" Margin="0,6,0,12" Height="64" AcceptsReturn="True"
+                                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" />
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <Button x:Name="SaveApiButton" Content="保存配置" Style="{StaticResource PrimaryBtn}"
+                                                Click="SaveApi_Click" />
+                                        <Button x:Name="TestApiButton" Content="测试连接" Style="{StaticResource BtnBase}"
+                                                Margin="8,0,0,0" Click="TestApi_Click" />
+                                        <Button Content="清空对话记录" Style="{StaticResource DangerBtn}"
+                                                Margin="8,0,0,0" Click="ClearChat_Click" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="ApiStatusText" Style="{StaticResource Faint}" Margin="0,10,0,0"
+                                               TextWrapping="Wrap" />
+
+                                    <Border Background="{StaticResource WarnSoft}" CornerRadius="10" Padding="12,10" Margin="0,14,0,0">
+                                        <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="18"
+                                                   Text="隐私说明：内置技能完全离线；一旦启用接口，你的提问会发送到你自己填写的服务商，本程序不代理、不中转、不上报。对话记录只存在本机，可随时清空。" />
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- ===================== 扩展 ===================== -->
+                                <StackPanel x:Name="PanelExtra" Visibility="Collapsed">
+                                    <TextBlock Text="扩展" Style="{StaticResource H2}" Margin="0,0,0,4" />
+                                    <TextBlock Text="语音、白噪音、剪贴板与节日彩蛋，全部在本机运行。"
+                                               Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <CheckBox x:Name="VoiceChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="语音朗读气泡（使用系统自带语音，默认关闭）" Margin="0,0,0,8" />
+                                    <Grid Margin="47,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="语速" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="VoiceRateBox" Grid.Column="1" Width="70" Margin="8,0"
+                                                 TextAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="（-5 慢 … 5 快，0 为默认）" Style="{StaticResource Faint}"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,2,0,14" />
+
+                                    <CheckBox x:Name="WhiteNoiseChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="番茄钟专注时自动播放白噪音" Margin="0,0,0,8" />
+                                    <Grid Margin="47,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="音量" Style="{StaticResource Sub}" VerticalAlignment="Center" />
+                                        <TextBox x:Name="WhiteNoiseVolumeBox" Grid.Column="1" Width="70" Margin="8,0"
+                                                 TextAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="（0–100）" Style="{StaticResource Faint}"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource Line}" Margin="0,2,0,14" />
+
+                                    <CheckBox x:Name="ClipboardChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="记录剪贴板历史（仅文本，最多 50 条，退出即清空）" Margin="0,0,0,4" />
+                                    <TextBlock Text="默认关闭。只在本机内存里保存，不写磁盘、不上传；需要时可在右键菜单打开面板。"
+                                               Style="{StaticResource Faint}" Margin="47,0,0,14" TextWrapping="Wrap" />
+
+                                    <CheckBox x:Name="FestivalChk" Style="{StaticResource ToggleSwitch}"
+                                              Content="节日彩蛋（元旦 / 圣诞 / 跨年等当天多说一句）" Margin="0,0,0,4" />
+                                </StackPanel>
+
+                                <!-- ===================== 关于 ===================== -->
+                                <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
+                                    <TextBlock Text="关于与数据" Style="{StaticResource H2}" Margin="0,0,0,12" />
+                                    <TextBlock x:Name="VersionText" Style="{StaticResource Sub}" Text="版本" />
+                                    <TextBlock Text="零服务端 · 无账号 · 不联网上传：全部功能在本地运行，网络只用于你自行下载安装包。"
+                                               Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                               LineHeight="19" />
+
+                                    <Border Background="{StaticResource BgSoft}" CornerRadius="12" Padding="14,12" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="数据目录" Style="{StaticResource Faint}" />
+                                            <TextBlock x:Name="DataPathText" FontSize="12" TextWrapping="Wrap"
+                                                       Margin="0,4,0,10" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <Button Content="打开数据目录" Style="{StaticResource BtnBase}"
+                                                        Click="OpenData_Click" Margin="0,0,8,0" />
+                                                <Button Content="打开日志" Style="{StaticResource BtnBase}"
+                                                        Click="OpenLog_Click" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="更改数据目录…" Style="{StaticResource GhostBtn}"
+                                                        Click="ChangeDataDir_Click" Margin="0,0,8,0" />
+                                                <Button Content="导出诊断包" Style="{StaticResource GhostBtn}"
+                                                        Click="ExportDiagnostics_Click" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="DataDirHintText" Style="{StaticResource Faint}" Margin="0,8,0,0"
+                                                       TextWrapping="Wrap" />                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{StaticResource BlueSoft}" CornerRadius="12" Padding="14,12" Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="备份与迁移" Style="{StaticResource H2}" FontSize="13.5" />
+                                            <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="19" Margin="0,5,0,10"
+                                                       Text="把设置、养成、闹钟、番茄、待办、快捷目录、外部形象打成一个 .gpbak 文件，换电脑直接导入。可以用口令加密，文件由你自己保管。" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="导出备份…" Style="{StaticResource BtnBase}"
+                                                        Click="ExportBackup_Click" Margin="0,0,8,0" />
+                                                <Button Content="导入备份…" Style="{StaticResource GhostBtn}"
+                                                        Click="ImportBackup_Click" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="BackupHintText" Style="{StaticResource Faint}" Margin="0,8,0,0"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{StaticResource BlueSoft}" CornerRadius="12" Padding="14,12" Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="便携模式" Style="{StaticResource H2}" FontSize="13.5" />
+                                            <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="19" Margin="0,5,0,0"
+                                                       Text="在 GuluPet.exe 旁边放一个空的 portable.flag 文件，数据就会写到 exe 同目录的 data\ 下，可以整个文件夹拷到 U 盘带走。" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{StaticResource DangerSoft}" CornerRadius="12" Padding="14,12" Margin="0,14,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="重置养成数据" Style="{StaticResource H2}" FontSize="13.5" />
+                                            <TextBlock Text="会把好感度、等级、饱食度恢复到初始状态，闹钟与文件数据不受影响。"
+                                                       Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,5,0,10" />
+                                            <Button Content="重置养成数据" Style="{StaticResource DangerBtn}"
+                                                    HorizontalAlignment="Left" Click="Reset_Click" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Button Content="退出咕噜桌宠" Style="{StaticResource BtnBase}" Margin="0,18,0,0"
+                                            HorizontalAlignment="Left" Click="Exit_Click" />
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

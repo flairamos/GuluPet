@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="GuluPet.UI.RegionFrameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="截图区域" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Topmost="True" ShowActivated="False" Focusable="False" IsHitTestVisible="False">
+    <!-- 整个窗口比选区大一圈，只在外圈画边框：选区内部一个像素都不画，抓屏才不会把框拍进去 -->
+    <Grid>
+        <Border BorderBrush="#FF7A5AF8" BorderThickness="3" Background="Transparent" />
+    </Grid>
+</Window>

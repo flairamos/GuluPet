@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="GuluPet.UI.TodoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="待办" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Width="500" Height="600">
+    <Grid Margin="18">
+        <Border Background="{StaticResource Bg}" CornerRadius="18" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" Effect="{StaticResource SoftShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="18,16,12,10" Background="Transparent" MouseLeftButtonDown="Header_MouseDown">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="待办" Style="{StaticResource H2}" />
+                        <TextBlock x:Name="SubText" Text="写下要做的事，到点咕噜会提醒你。" Style="{StaticResource Faint}"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Style="{StaticResource IconBtn}" ToolTip="清空已完成" Click="ClearDone_Click">
+                            <Path Data="{StaticResource IcoTrash}" Fill="{StaticResource TextSub}" Stretch="Uniform"
+                                  Width="12" Height="12" />
+                        </Button>
+                        <Button Style="{StaticResource IconBtn}" Click="Close_Click">
+                            <Path Data="{StaticResource IcoClose}" Fill="{StaticResource TextSub}" Stretch="Uniform"
+                                  Width="11" Height="11" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 新增 -->
+                <Grid Grid.Row="1" Margin="16,0,16,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{StaticResource BgSoft}" CornerRadius="10" BorderBrush="{StaticResource Line}"
+                            BorderThickness="1">
+                        <TextBox x:Name="InputBox" BorderThickness="0" Background="Transparent" MaxLength="120"
+                                 MinHeight="38" VerticalContentAlignment="Center" FontSize="13" Padding="10,7"
+                                 PreviewKeyDown="InputBox_KeyDown" />
+                    </Border>
+                    <Border Grid.Column="1" Background="{StaticResource BgSoft}" CornerRadius="10" Margin="8,0,0,0"
+                            BorderBrush="{StaticResource Line}" BorderThickness="1">
+                        <TextBox x:Name="DueBox" BorderThickness="0" Background="Transparent" Width="86"
+                                 MinHeight="38" VerticalContentAlignment="Center" TextAlignment="Center"
+                                 FontSize="12.5" Padding="6,7" ToolTip="到点提醒，格式 HH:mm（留空则不提醒）"
+                                 PreviewKeyDown="InputBox_KeyDown" />
+                    </Border>
+                    <Button Grid.Column="2" Content="添加" Style="{StaticResource PrimaryBtn}" MinWidth="64"
+                            Margin="8,0,0,0" Click="Add_Click" />
+                </Grid>
+
+                <!-- 列表 -->
+                <Border Grid.Row="2" Margin="16,0,16,8" CornerRadius="14" Background="{StaticResource Card}"
+                        BorderBrush="{StaticResource Line}" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,10,6,10">
+                        <StackPanel x:Name="ListPanel" />
+                    </ScrollViewer>
+                </Border>
+
+                <TextBlock x:Name="HintText" Grid.Row="3" Style="{StaticResource Faint}" Margin="18,0,18,14"
+                           TextWrapping="Wrap"
+                           Text="提醒时间填 HH:mm（今天）；到点只会提醒一次，勾掉就不再打扰。" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

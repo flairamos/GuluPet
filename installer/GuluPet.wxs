@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  咕噜桌宠 · 安装包定义（WiX v4+）
+
+  设计取舍：
+    · 按用户安装（perUser）：装到 %LocalAppData%\Programs\GuluPet，不需要管理员权限、不弹 UAC。
+    · 单文件应用：MSI 里就一个 GuluPet.exe，卸载时连目录一起清掉。
+    · 开始菜单 + 桌面快捷方式，卸载项显示在「应用和功能」里。
+    · 不做开机自启（程序自己有开关），避免装完就偷偷进启动项。
+
+  构建：
+    wix build installer\GuluPet.wxs -d SourceDir=dist\GuluPet -d ProductVersion=1.0.0 -o dist\GuluPet.msi
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="GuluPet"
+           Manufacturer="GuluPet"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="7C1E7A52-3E4B-4C21-9F0D-6A2B5C8D4E11"
+           Scope="perUser"
+           Language="2052"
+           Codepage="65001"
+           Compressed="yes"
+           InstallerVersion="500">
+
+    <SummaryInformation Description="GuluPet 咕噜桌宠" Manufacturer="GuluPet" />
+
+    <MajorUpgrade DowngradeErrorMessage="已经安装了更新版本的咕噜桌宠。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- 安装目录：%LocalAppData%\Programs\GuluPet -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="GuluPet" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenuFolder" Name="GuluPet" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Main" Title="咕噜桌宠" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="AppShortcuts" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <!-- 应用本体：把发布目录里的文件全收进来（当前只有一个 GuluPet.exe） -->
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.SourceDir)\**" />
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <!-- 开始菜单 + 桌面快捷方式 -->
+    <Component Id="AppShortcuts" Directory="AppMenuFolder" Guid="B0C3D9A1-58E7-4F2A-8B41-2D7E9C6F1A33">
+      <Shortcut Id="StartMenuShortcut"
+                Name="GuluPet"
+                Description="咕噜桌宠"
+                Target="[INSTALLFOLDER]GuluPet.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <Shortcut Id="DesktopShortcut"
+                Directory="DesktopFolder"
+                Name="GuluPet"
+                Description="咕噜桌宠"
+                Target="[INSTALLFOLDER]GuluPet.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="RemoveAppMenuFolder" Directory="AppMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\GuluPet" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
