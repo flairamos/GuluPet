@@ -113,15 +113,49 @@ namespace GuluPet.UI
             Height = _pxH / s;
             Left = _originX / s;
             Top = _originY / s;
+
+            // 画布用物理像素当坐标（跨屏、抓取都方便），所以整块会被缩小 1/s 显示。
+            // 但工具条、提示文字这些是"界面"，必须保持正常大小，否则 200% 屏上只有一半大、看不清。
             StageScale.ScaleX = 1.0 / s;
             StageScale.ScaleY = 1.0 / s;
+            CounterScaleChrome();
         }
 
+        /// <summary>把界面元素反向放大，抵消画布的 1/s 缩小，让字号保持正常。</summary>
+        private void CounterScaleChrome()
+        {
+            double s = _scale <= 0 ? 1.0 : _scale;
+            foreach (var el in new FrameworkElement[] { Toolbar, SizeTip, Magnifier, ScrollHint, TopTip })
+            {
+                if (el == null) continue;
+                el.LayoutTransform = new System.Windows.Media.ScaleTransform(s, s);
+            }
+        }
+
+        /// <summary>顶部提示条贴在**光标所在那块屏**的上方，而不是整个桌面的中间。</summary>
         private void PlaceTopTip()
         {
-            double tipW = 420;
-            Canvas.SetLeft(TopTip, Math.Max(8, (_pxW - tipW) / 2));
-            Canvas.SetTop(TopTip, 18);
+            try
+            {
+                TopTip.UpdateLayout();
+                double s = _scale <= 0 ? 1.0 : _scale;
+                double tipW = (TopTip.ActualWidth > 0 ? TopTip.ActualWidth : 420) * s;
+                double tipH = (TopTip.ActualHeight > 0 ? TopTip.ActualHeight : 34) * s;
+
+                Interop.POINT pt;
+                int cx = _originX + _pxW / 2, cy = _originY + 18;
+                if (Interop.NativeMethods.GetCursorPos(out pt)) { cx = pt.X; cy = pt.Y; }
+
+                var scr = Interop.WindowFx.GetScreenForPoint(cx, cy);
+                double monLeft = scr.Monitor.Left - _originX;
+                double monTop = scr.Monitor.Top - _originY;
+                double monW = scr.Monitor.Width;
+
+                double left = monLeft + (monW - tipW) / 2;
+                Canvas.SetLeft(TopTip, Math.Max(8, Math.Min(left, _pxW - tipW - 8)));
+                Canvas.SetTop(TopTip, Math.Max(8, monTop + 18));
+            }
+            catch (Exception ex) { Core.Log.Warn("顶部提示定位失败: " + ex.Message); }
         }
 
         // ------------------------------------------------------------------
@@ -379,8 +413,11 @@ namespace GuluPet.UI
             SizeTip.Visibility = Visibility.Collapsed;
             ScrollHint.Visibility = Visibility.Visible;
             ScrollHint.UpdateLayout();
-            Canvas.SetLeft(ScrollHint, Math.Max(8, (_pxW - ScrollHint.ActualWidth) / 2));
-            Canvas.SetTop(ScrollHint, 24);
+            double ss = _scale <= 0 ? 1.0 : _scale;
+            double shW = (ScrollHint.ActualWidth > 0 ? ScrollHint.ActualWidth : 420) * ss;
+            double hintLeft = (_sel.X + _sel.Width / 2.0) - shW / 2;
+            Canvas.SetLeft(ScrollHint, Math.Max(8, Math.Min(hintLeft, _pxW - shW - 8)));
+            Canvas.SetTop(ScrollHint, Math.Max(8, _sel.Y + 16));
             ScrollTitle.Text = "滚动截图 · 区域 " + _sel.Width + " × " + _sel.Height;
             ScrollSub.Text = "在区域里滚动鼠标滚轮，滚到底后按回车结束，Esc 取消";
 
