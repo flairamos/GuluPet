@@ -7,16 +7,25 @@ namespace GuluPet.UI
 {
     /// <summary>
     /// 录制/滚动截图时的悬浮提示条：不抢焦点（用户还要在别的窗口里滚轮），但按钮可点。
+    /// 位置必须跟着**选区所在的那块屏**走；跨屏时用物理像素摆，不能在 DIP 里算
+    /// （混屏是 200% + 100%，DIP 换算会把提示条拉回主屏）。
     /// </summary>
     public partial class RecordHudWindow : Window
     {
         public event Action Done;
         public event Action Cancelled;
 
+        private int _regionX, _regionY, _regionRight, _regionBottom;
+        private bool _hasTarget;
+
         public RecordHudWindow()
         {
             InitializeComponent();
             SourceInitialized += (s, e) => MakeNoActivate();
+            Loaded += (s, e) => ApplyPosition();
+            // SizeToContent 的窗口在 Loaded 时尺寸可能还没定，尺寸一变就重新摆一次
+            SizeChanged += (s, e) => ApplyPosition();
+            ContentRendered += (s, e) => ApplyPosition();
         }
 
         private void MakeNoActivate()
@@ -43,30 +52,53 @@ namespace GuluPet.UI
             DoneBtn.Content = text;
         }
 
-        /// <summary>放到区域右下角，尽量不出屏。</summary>
+        /// <summary>记住选区（物理像素）；窗口上屏后再按物理像素精确摆放。</summary>
         public void PlaceAt(int xPx, int yPx, int regionRight, int regionBottom, double scale = 0)
         {
+            _regionX = xPx;
+            _regionY = yPx;
+            _regionRight = regionRight;
+            _regionBottom = regionBottom;
+            _hasTarget = true;
+            ApplyPosition();
+        }
+
+        /// <summary>按选区所在显示器的物理工作区摆位，默认贴选区右下角外侧。</summary>
+        private void ApplyPosition()
+        {
+            if (!_hasTarget) return;
             try
             {
                 UpdateLayout();
-                if (scale <= 0) scale = 1;
-                double w = ActualWidth > 0 ? ActualWidth : 270;
-                double h = ActualHeight > 0 ? ActualHeight : 90;
 
-                // 区域是物理像素，窗口坐标是 DIP：先统一换算，再夹到工作区内
-                double rightDip = regionRight / scale;
-                double bottomDip = regionBottom / scale;
-                double left = rightDip - w - 12;
-                double top = bottomDip + 12;
+                int w, h;
+                var wr = new RECT();
+                WindowFx.GetWindowRectPx(this, out wr);
+                w = wr.Width;
+                h = wr.Height;
+                if (w <= 0 || h <= 0)
+                {
+                    // 还没上屏时用 DIP 尺寸乘缩放兜底
+                    double s = 1;
+                    try { var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this); if (dpi.DpiScaleX > 0) s = dpi.DpiScaleX; } catch { }
+                    w = (int)((ActualWidth > 0 ? ActualWidth : 270) * s);
+                    h = (int)((ActualHeight > 0 ? ActualHeight : 90) * s);
+                }
 
-                var wa = SystemParameters.WorkArea;
-                if (top + h > wa.Bottom) top = bottomDip - h - 24;   // 下面放不下就放上方
-                if (top < wa.Top + 8) top = wa.Top + 8;
-                if (left < wa.Left + 8) left = wa.Left + 8;
-                if (left + w > wa.Right - 8) left = wa.Right - w - 8;
+                // 选区中点所在显示器的物理工作区，用来夹边界
+                var scr = WindowFx.GetScreenForPoint((_regionX + _regionRight) / 2, (_regionY + _regionBottom) / 2);
+                var wa = scr.Work;
+                if (wa.Width <= 0 || wa.Height <= 0) wa = scr.Monitor;
 
-                Left = left;
-                Top = top;
+                int x = _regionRight - w - 24;
+                int y = _regionBottom + 24;
+
+                if (y + h > wa.Bottom) y = _regionY - h - 24;      // 下面放不下就放选区上方
+                if (y < wa.Top + 8) y = wa.Top + 8;
+                if (x < wa.Left + 8) x = wa.Left + 8;
+                if (x + w > wa.Right - 8) x = wa.Right - w - 8;
+
+                WindowFx.SetRectPixels(this, x, y, w, h);
             }
             catch (Exception ex) { Core.Log.Warn("HUD 定位失败: " + ex.Message); }
         }
