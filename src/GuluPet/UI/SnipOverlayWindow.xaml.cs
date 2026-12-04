@@ -125,7 +125,7 @@ namespace GuluPet.UI
         private void CounterScaleChrome()
         {
             double s = _scale <= 0 ? 1.0 : _scale;
-            foreach (var el in new FrameworkElement[] { Toolbar, SizeTip, Magnifier, ScrollHint, TopTip })
+            foreach (var el in new FrameworkElement[] { Toolbar, SizeTip, ScrollHint, TopTip })
             {
                 if (el == null) continue;
                 el.LayoutTransform = new System.Windows.Media.ScaleTransform(s, s);
@@ -186,7 +186,7 @@ namespace GuluPet.UI
             }
             else
             {
-                UpdateMagnifier(p);
+                UpdateGuides(p);
             }
         }
 
@@ -206,7 +206,6 @@ namespace GuluPet.UI
                 return;
             }
             _hasSelection = true;
-            Magnifier.Visibility = Visibility.Collapsed;
             GuideH.Visibility = Visibility.Collapsed;
             GuideV.Visibility = Visibility.Collapsed;
             ShowToolbar();
@@ -272,31 +271,14 @@ namespace GuluPet.UI
             Canvas.SetTop(SizeTip, ty);
         }
 
-        private void UpdateMagnifier(Point p)
+        /// <summary>光标处只画两条细参考线（原来的放大镜已去掉，它挡视线、也没人用）。</summary>
+        private void UpdateGuides(Point p)
         {
-            Magnifier.Visibility = Visibility.Visible;
             GuideH.Visibility = Visibility.Visible;
             GuideV.Visibility = Visibility.Visible;
 
             GuideH.X1 = 0; GuideH.X2 = _pxW; GuideH.Y1 = GuideH.Y2 = p.Y;
             GuideV.Y1 = 0; GuideV.Y2 = _pxH; GuideV.X1 = GuideV.X2 = p.X;
-
-            int zoomW = 26, zoomH = 20;
-            int cx = (int)Math.Max(0, Math.Min(p.X - zoomW / 2, _pxW - zoomW));
-            int cy = (int)Math.Max(0, Math.Min(p.Y - zoomH / 2, _pxH - zoomH));
-            MagImage.Fill = new ImageBrush(_frozen)
-            {
-                Viewbox = new Rect(cx, cy, zoomW, zoomH),
-                ViewboxUnits = BrushMappingMode.Absolute,
-                Stretch = Stretch.Fill
-            };
-
-            double mx = p.X + 18;
-            double my = p.Y + 18;
-            if (mx + 160 > _pxW) mx = p.X - 168;
-            if (my + 130 > _pxH) my = p.Y - 138;
-            Canvas.SetLeft(Magnifier, Math.Max(0, mx));
-            Canvas.SetTop(Magnifier, Math.Max(0, my));
         }
 
         private void ShowToolbar()
