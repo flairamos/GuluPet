@@ -36,6 +36,7 @@ namespace GuluPet.Pet
         private DateTime _lastInteractionLocal = DateTime.Now;
         private DateTime _nextWalkLocal = DateTime.Now.AddSeconds(25);
         private DateTime _nextChatLocal = DateTime.Now.AddMinutes(3);
+        private DateTime _nextHungerLocal = DateTime.Now.AddMinutes(20);
         private DateTime _nextEmotionCheck = DateTime.Now.AddSeconds(10);
         private DateTime _nextSadShow = DateTime.Now.AddMinutes(2);
         private DateTime _nextHappyShow = DateTime.Now.AddMinutes(1);
@@ -168,9 +169,11 @@ namespace GuluPet.Pet
                     _pet.Say(App.Quotes.Idle(cfg.PetName), 3600);
             }
 
-            // 8) 饿了
-            if (App.PetState.Current.Satiety < 18 && cfg.ShowBubbles && _rnd.NextDouble() < 0.25)
+            // 8) 饿了（低频节流 + 勿扰/忙碌判断，避免长时间刷屏）
+            if (!_pet.IsBusy && cfg.ShowBubbles && App.PetState.Current.Satiety < 18 &&
+                !App.IsDoNotDisturb && now > _nextHungerLocal && _rnd.NextDouble() < 0.25)
             {
+                _nextHungerLocal = now.AddMinutes(_rnd.Next(25, 45));
                 _pet.Say(App.Quotes.Get("hunger", cfg.PetName), 3800);
             }
         }

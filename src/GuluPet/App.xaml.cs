@@ -61,6 +61,7 @@ namespace GuluPet
         private readonly List<ReminderWindow> _reminders = new List<ReminderWindow>();
         private DispatcherTimer _fullscreenTimer;
         private bool _shuttingDown;
+        private bool _skipSaveOnExit;
         private bool _clickThroughWarned;
 
         /// <summary>打开设置中心时默认定位到的分页（供菜单/命令行跳转使用）。</summary>
@@ -1395,6 +1396,30 @@ string tplDir = ArgValue(e.Args, "--make-skin-template");
             Instance.Shutdown();
         }
 
+        /// <summary>
+        /// 重启自己（导入备份后必须用）。关键是**跳过退出时的保存**：
+        /// 此时内存里还是导入前的旧数据，Cleanup 一保存就把刚导入的文件覆盖回去了。
+        /// </summary>
+        public static void RestartApp()
+        {
+            try
+            {
+                var exe = Process.GetCurrentProcess().MainModule.FileName;
+                var info = new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = AppContext.BaseDirectory };
+                if (Settings != null && Settings.Current.FirstRunDone)
+                    info.Arguments = "--skip-onboarding";
+                Process.Start(info);
+            }
+            catch (Exception ex) { Log.Warn("重启失败: " + ex.Message); }
+
+            if (Instance != null)
+            {
+                Instance._skipSaveOnExit = true;
+                Instance._shuttingDown = true;
+                Instance.Shutdown();
+            }
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
             Cleanup();
@@ -1411,12 +1436,17 @@ string tplDir = ArgValue(e.Args, "--make-skin-template");
                     try { Settings.Update(c => { c.PosX = Pet.AnchorX; c.PosY = Pet.AnchorY; c.HasSavedPos = true; }, false, true); }
                     catch { }
                 }
-                if (Settings != null) Settings.Save();
-                if (PetState != null) PetState.Save(true);
-                if (Chat != null) Chat.Save();
-                if (Alarms != null) Alarms.Save();
-                if (Organizer != null) Organizer.Save();
-                if (Stash != null) Stash.Save();
+                // 导入备份后重启：磁盘上已经是新数据，内存里还是旧副本，
+                // 此时保存会把刚导入的内容覆盖回去，所以整体跳过持久化。
+                if (!_skipSaveOnExit)
+                {
+                    if (Settings != null) Settings.Save();
+                    if (PetState != null) PetState.Save(true);
+                    if (Chat != null) Chat.Save();
+                    if (Alarms != null) Alarms.Save();
+                    if (Organizer != null) Organizer.Save();
+                    if (Stash != null) Stash.Save();
+                }
                 if (Sedentary != null) Sedentary.Stop();
                 if (Alarms != null) Alarms.Stop();
                 if (Brain != null) Brain.Stop();

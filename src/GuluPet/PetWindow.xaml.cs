@@ -92,27 +92,18 @@ namespace GuluPet
             Loaded += OnLoaded;
             SourceInitialized += OnSourceInitialized;
             DpiChanged += (s, e) => { _dpiScale = e.NewDpi.DpiScaleX; ApplyLayout(); ApplyPosition(); };
-            // 分辨率/显示器变化（拔插屏、改缩放）后把宠物拉回可见范围
-            try
-            {
-                Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (s, e) =>
-                {
-                    try
-                    {
-                        Dispatcher.BeginInvoke(new Action(() =>
-                        {
-                            var scr = WindowFx.GetScreenForPoint(_anchorX, _anchorY);
-                            ClampAnchor(scr);
-                            ApplyLayout();
-                            ApplyPosition();
-                        }));
-                    }
-                    catch { }
-                };
-            }
+            // 分辨率/显示器变化（拔插屏、改缩放）后把宠物拉回可见范围。
+            // 注意：SystemEvents.DisplaySettingsChanged 是**静态**事件，必须用具名方法并在 Closed 时退订，
+            // 否则匿名 lambda 会钉住这个窗口实例（无法 -=，也回收不了）。
+            try { Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged; }
             catch { }
             SizeChanged += (s, e) => ApplyPosition();
             Closing += (s, e) => { StopTimer(); };
+            Closed += (s, e) =>
+            {
+                try { Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged; }
+                catch { }
+            };
 
             PetImage.MouseLeftButtonDown += OnPetMouseDown;
             PetImage.MouseMove += OnPetMouseMove;
@@ -154,6 +145,21 @@ namespace GuluPet
             if (_dpiScale <= 0) _dpiScale = 1.0;
             WindowFx.ApplyExtendedStyles(this);
             Topmost = App.Settings.Current.AlwaysOnTop;
+        }
+
+        private void OnDisplaySettingsChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    var scr = WindowFx.GetScreenForPoint(_anchorX, _anchorY);
+                    ClampAnchor(scr);
+                    ApplyLayout();
+                    ApplyPosition();
+                }));
+            }
+            catch { }
         }
 
         private void OnLoaded(object sender, RoutedEventArgs e)

@@ -45,6 +45,15 @@ namespace GuluPet.UI
                 _frameIndex = (_frameIndex + 1) % _frames.Count;
                 PreviewImage.Source = _frames[_frameIndex];
             };
+
+            // Alt+F4 / Esc 直接关掉窗口时不走 Close_Click，这里必须停掉预览定时器，
+            // 否则每开一次工坊就漏一个定时器 + 一组位图（闭包还强引用着窗口，收不回来）。
+            Closed += (s, e) =>
+            {
+                _preview.Stop();
+                _frames.Clear();
+                PreviewImage.Source = null;
+            };
         }
 
         private void PickFolder_Click(object sender, RoutedEventArgs e)

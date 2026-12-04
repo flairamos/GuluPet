@@ -18,7 +18,7 @@ namespace GuluPet.UI
             }
             CancelButton.Click += (s, e) => { DialogResult = false; Close(); };
             OkButton.Click += (s, e) => { DialogResult = true; Close(); };
-            Loaded += (s, e) => { try { Activate(); } catch { } Chrome.CenterOnPrimary(this); };
+            Loaded += (s, e) => { try { Activate(); } catch { } Chrome.CenterNearPet(this); };
         }
 
         public static bool Ask(string title, string message, string okText = "确定", bool danger = false)

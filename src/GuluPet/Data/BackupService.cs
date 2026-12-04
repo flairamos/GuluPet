@@ -73,6 +73,31 @@ namespace GuluPet.Data
             }
         }
 
+        /// <summary>
+        /// 把 zip 条目里的相对路径解析到 baseDir 之内；任何越界（绝对路径、..、盘符）都判为非法。
+        /// 导入别人发来的备份包时，这是唯一挡得住"写到你任意可写目录"的地方。
+        /// </summary>
+        private static bool TryResolveInside(string baseDir, string relative, out string fullPath)
+        {
+            fullPath = null;
+            try
+            {
+                if (string.IsNullOrWhiteSpace(relative)) return false;
+                if (Path.IsPathRooted(relative)) return false;
+                if (relative.IndexOf(':') >= 0) return false;
+
+                string rootFull = Path.GetFullPath(baseDir);
+                if (!rootFull.EndsWith("\\")) rootFull += "\\";
+
+                string candidate = Path.GetFullPath(Path.Combine(rootFull, relative));
+                if (!candidate.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase)) return false;
+
+                fullPath = candidate;
+                return true;
+            }
+            catch { return false; }
+        }
+
         /// <summary>导入备份：先把当前数据自动备份一份，再覆盖。</summary>
         public static Result Import(string path, string password, string root = null, bool autoBackup = true)
         {
@@ -127,7 +152,7 @@ namespace GuluPet.Data
                         {
                             var auto = Path.Combine(AppPaths.BackupDir, "auto-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".gpbak");
                             Directory.CreateDirectory(AppPaths.BackupDir);
-                            File.WriteAllBytes(auto, BuildZip(root, false, out int _));
+                            File.WriteAllBytes(auto, BuildZip(root, true, out int _));
                             Log.Info("导入前已自动备份当前数据: " + auto);
                         }
                     }
@@ -139,7 +164,7 @@ namespace GuluPet.Data
                         if (entry.FullName.StartsWith("data/", StringComparison.OrdinalIgnoreCase))
                         {
                             var rel = entry.FullName.Substring(5).Replace('/', '\\');
-                            var dest = Path.Combine(root, rel);
+                            if (!TryResolveInside(root, rel, out string dest)) throw new InvalidDataException("备份包里有非法路径: " + entry.FullName);
                             Directory.CreateDirectory(Path.GetDirectoryName(dest));
                             entry.ExtractToFile(dest, true);
                             files++;
@@ -148,7 +173,7 @@ namespace GuluPet.Data
                         {
                             var rel = entry.FullName.Substring(6).Replace('/', '\\');
                             if (rel.Length == 0 || rel.EndsWith("\\")) continue;
-                            var dest = Path.Combine(AppPaths.StashDir, rel);
+                            if (!TryResolveInside(AppPaths.StashDir, rel, out string dest)) throw new InvalidDataException("备份包里有非法路径: " + entry.FullName);
                             Directory.CreateDirectory(Path.GetDirectoryName(dest));
                             entry.ExtractToFile(dest, true);
                             files++;
@@ -262,7 +287,7 @@ namespace GuluPet.Data
             byte[] key = DeriveKey(password, salt);
             var cipher = new byte[plain.Length];
             var tag = new byte[TagSize];
-            using (var aes = new AesGcm(key))
+            using (var aes = new AesGcm(key, TagSize))
                 aes.Encrypt(iv, plain, cipher, tag);
 
             output.Write(Magic, 0, Magic.Length);
@@ -293,7 +318,7 @@ namespace GuluPet.Data
             var plain = new byte[cipherLen];
             try
             {
-                using (var aes = new AesGcm(key))
+                using (var aes = new AesGcm(key, TagSize))
                     aes.Decrypt(iv, cipher, tag, plain);
                 return plain;
             }

@@ -48,7 +48,7 @@ namespace GuluPet.UI
                 LoadAll();
             };
             PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) Close(); };
-            Closing += (s, e) => CommitTexts();
+            Closing += (s, e) => { try { if (ApiBaseBox != null) SaveApiConfig(); } catch { } CommitTexts(); };
 
             int idx = 0;
             var tab = App.PendingSettingsTab;
@@ -431,6 +431,8 @@ namespace GuluPet.UI
             var item = NavList.SelectedItem as ListBoxItem;
             if (item == null) return;
             _section = item.Tag as string;
+            // 对话页的接口配置也随切页自动提交（其余分页都走 CommitTexts）
+            try { if (ApiBaseBox != null) SaveApiConfig(); } catch { }
             CommitTexts();
             CommitFocusTexts();
             CommitHealthTexts();
@@ -1062,8 +1064,16 @@ namespace GuluPet.UI
             BackupHintText.Text = res.Message;
             if (res.Ok)
             {
-                ConfirmWindow.Ask("导入完成", res.Message + "\n\n请从托盘退出后重新启动，让所有设置生效。", "知道了");
-                if (App.Pet != null) App.Pet.Say("数据回来了，重启我一下。", 4000);
+                // 导入只写了文件，内存里还是旧的一份。若此时退出，Cleanup 会把旧数据再写回去，
+                // 等于导入白做。所以这里直接重启，让新数据从磁盘重新加载。
+                bool restart = ConfirmWindow.Ask("导入完成",
+                    res.Message + "\n\n需要重启咕噜桌宠才能完全生效，现在重启吗？", "现在重启", false);
+                if (restart)
+                {
+                    App.RestartApp();
+                    return;
+                }
+                ConfirmWindow.Ask("稍后重启", "那请手动退出并重新启动，否则本次导入会在退出时被旧数据覆盖。", "知道了");
             }
             else ConfirmWindow.Ask("导入失败", res.Message, "知道了");
         }

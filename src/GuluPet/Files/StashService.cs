@@ -162,8 +162,7 @@ namespace GuluPet.Files
                     dest = Path.Combine(stashDir, storedName);
 
                     isDir = dirExists;
-                    if (isDir) Directory.Move(p, dest);
-                    else File.Move(p, dest);
+                    MoveRobust(p, dest, isDir);
 
                     var entry = new StashEntry
                     {
@@ -210,6 +209,44 @@ namespace GuluPet.Files
                 else if (!isDir && File.Exists(dest) && !File.Exists(original)) File.Move(dest, original);
             }
             catch (Exception ex) { Log.Warn("回滚暂存失败: " + ex.Message); }
+        }
+
+        /// <summary>
+        /// 跨卷移动：Directory.Move / File.Move 跨盘符（桌面 D: → %AppData% C:）会直接抛 IOException，
+        /// 用户拖一个"另一个盘上的文件夹"到宠物身上就收不进来。这里先比较卷根，不同就复制后删除源。
+        /// </summary>
+        private static void MoveRobust(string from, string to, bool isDir)
+        {
+            string rootFrom = Path.GetPathRoot(from);
+            string rootTo = Path.GetPathRoot(to);
+            bool sameVolume = string.Equals(rootFrom, rootTo, StringComparison.OrdinalIgnoreCase);
+
+            if (sameVolume)
+            {
+                if (isDir) Directory.Move(from, to);
+                else File.Move(from, to);
+                return;
+            }
+
+            if (isDir)
+            {
+                CopyDirectory(from, to);
+                Directory.Delete(from, true);
+            }
+            else
+            {
+                File.Copy(from, to, true);
+                File.Delete(from);
+            }
+        }
+
+        private static void CopyDirectory(string src, string dst)
+        {
+            Directory.CreateDirectory(dst);
+            foreach (var f in Directory.GetFiles(src))
+                File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
+            foreach (var d in Directory.GetDirectories(src))
+                CopyDirectory(d, Path.Combine(dst, Path.GetFileName(d)));
         }
 
         public bool Restore(StashEntry e, out string message)
@@ -327,6 +364,15 @@ namespace GuluPet.Files
 
         public void PurgeMissing()
         {
+            // 目录整体不可达（U 盘拔出、网络盘离线、自定义暂存目录暂时不可写）时，
+            // 每个条目的 File.Exists 都是 false，会把索引连同"从哪来、什么时候存的"一起删掉。
+            // 这种情况直接跳过对账，等目录回来再说。
+            if (!Directory.Exists(AppPaths.StashDir))
+            {
+                Log.Warn("暂存目录不可达，跳过对账: " + AppPaths.StashDir);
+                return;
+            }
+
             bool changed = false;
             lock (_gate)
             {

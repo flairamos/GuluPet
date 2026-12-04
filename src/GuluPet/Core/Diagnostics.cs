@@ -133,9 +133,12 @@ namespace GuluPet.Core
             if (string.IsNullOrEmpty(text)) return text;
             try
             {
-                // 只把 API Key 打成星号，其余保留（配置问题多半出在别的字段上）
-                return System.Text.RegularExpressions.Regex.Replace(text,
-                    "(\"ApiKey\"\\s*:\\s*\")[^\"]*(\")", "$1***$2");
+                // 序列化是 camelCase，实际字段名是 "apiKey"；旧正则写的是 "ApiKey"，大小写敏感，
+                // 等于没打码。这里直接反序列化后把密钥置空再序列化，最稳。
+                var settings = Json.Load<Core.AppSettings>(AppPaths.SettingsFile, null);
+                if (settings == null) return text;
+                settings.ApiKey = null;
+                return System.Text.Json.JsonSerializer.Serialize(settings, Json.Options);
             }
             catch { return text; }
         }

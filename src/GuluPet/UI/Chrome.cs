@@ -18,10 +18,13 @@ namespace GuluPet.UI
         {
             w.Topmost = true;
             w.ShowInTaskbar = false;
-            // 窗口句柄在构造期还不存在，工具窗口样式必须等句柄创建后再设置
+            // 窗口句柄在构造期还不存在，工具窗口样式必须等句柄创建后再设置。
+            // 若调用时窗口已初始化（IsInitialized==true），SourceInitialized 不会再触发，
+            // 改用 Dispatcher 延迟一拍再取句柄，否则样式永远设不上（浮层会出现在 Alt+Tab 里）。
             if (w.IsInitialized)
             {
-                ApplyToolWindow(w);
+                w.Dispatcher.BeginInvoke(new Action(() => ApplyToolWindow(w)),
+                    DispatcherPriority.Loaded);
             }
             else
             {
@@ -104,6 +107,40 @@ namespace GuluPet.UI
                     RECT rect;
                     NativeMethods.GetWindowRect(hwnd, out rect);
                     var scr = WindowFx.GetPrimaryScreen();
+                    int x = scr.Work.Left + Math.Max(0, (scr.Work.Width - rect.Width) / 2);
+                    int y = scr.Work.Top + Math.Max(0, (scr.Work.Height - rect.Height) / 2);
+                    WindowFx.MoveToPixels(w, x, y);
+                }
+                catch { }
+            }), DispatcherPriority.Loaded);
+        }
+
+        /// <summary>
+        /// 把小对话框（确认/输入）居中到宠物所在的那块屏，而不是主屏——
+        /// 宠物在扩展屏时，居中到主屏会让人以为没反应。
+        /// </summary>
+        public static void CenterNearPet(Window w)
+        {
+            w.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    var hwnd = new WindowInteropHelper(w).Handle;
+                    if (hwnd == IntPtr.Zero) return;
+                    RECT rect;
+                    NativeMethods.GetWindowRect(hwnd, out rect);
+
+                    int cx = 0, cy = 0;
+                    var pet = App.Pet;
+                    if (pet != null && pet.IsVisible) { cx = pet.AnchorX + 120; cy = pet.AnchorY + 200; }
+                    else
+                    {
+                        Interop.POINT pt;
+                        if (Interop.NativeMethods.GetCursorPos(out pt)) { cx = pt.X; cy = pt.Y; }
+                        else { var p = WindowFx.GetPrimaryScreen(); cx = p.Work.Right / 2; cy = p.Work.Bottom / 2; }
+                    }
+
+                    var scr = WindowFx.GetScreenForPoint(cx, cy);
                     int x = scr.Work.Left + Math.Max(0, (scr.Work.Width - rect.Width) / 2);
                     int y = scr.Work.Top + Math.Max(0, (scr.Work.Height - rect.Height) / 2);
                     WindowFx.MoveToPixels(w, x, y);

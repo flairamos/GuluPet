@@ -109,7 +109,7 @@ namespace GuluPet.UI
             if (key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) == 0)
             {
                 e.Handled = true;
-                SendCurrentAsync();
+                _ = SendCurrentAsync();   // fire-and-forget：内部自己 try/catch
             }
         }
 

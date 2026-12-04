@@ -67,8 +67,17 @@ namespace GuluPet.Interop
                 Log.Info("托盘：从 " + exe + " 提取图标 count=" + n + " large=" + large[0].ToInt64() + " small=" + small[0].ToInt64());
                 if (n > 0)
                 {
-                    if (small[0] != IntPtr.Zero) return small[0];
-                    if (large[0] != IntPtr.Zero) return large[0];
+                    // 两个句柄都拿到了，只用一个；另一个必须立刻销毁，否则每次启动漏一个图标句柄
+                    IntPtr keep = IntPtr.Zero;
+                    if (small[0] != IntPtr.Zero) keep = small[0];
+                    else if (large[0] != IntPtr.Zero) keep = large[0];
+
+                    if (keep != IntPtr.Zero)
+                    {
+                        if (large[0] != IntPtr.Zero && large[0] != keep) NativeMethods.DestroyIcon(large[0]);
+                        if (small[0] != IntPtr.Zero && small[0] != keep) NativeMethods.DestroyIcon(small[0]);
+                        return keep;
+                    }
                 }
             }
             catch (Exception ex)

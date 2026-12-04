@@ -30,6 +30,11 @@ try:
     BATCHES.append(i18n_pairs_e)
 except ImportError:
     pass
+try:
+    import i18n_pairs_f  # noqa: E402
+    BATCHES.append(i18n_pairs_f)
+except ImportError:
+    pass
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
 table = {}
