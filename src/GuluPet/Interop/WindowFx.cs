@@ -58,6 +58,30 @@ namespace GuluPet.Interop
                 NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOSIZE | NativeMethods.SWP_SHOWWINDOW);
         }
 
+        /// <summary>
+        /// 抢占前台焦点。截图浮层必须这么做：否则第一次按下鼠标只会用来"激活窗口"，
+        /// 按下事件会晚到，跨屏框选的起点就跑到别处去了。
+        /// SetForegroundWindow 默认会被前台锁挡住，这里用 AttachThreadInput 临时并入前台线程。
+        /// </summary>
+        public static void ForceForeground(Window w)
+        {
+            var hwnd = Handle(w);
+            if (hwnd == IntPtr.Zero) return;
+            try
+            {
+                var fg = NativeMethods.GetForegroundWindow();
+                uint fgThread = fg == IntPtr.Zero ? 0 : NativeMethods.GetWindowThreadProcessId(fg, IntPtr.Zero);
+                uint myThread = NativeMethods.GetCurrentThreadId();
+                bool attached = false;
+                if (fgThread != 0 && fgThread != myThread)
+                    attached = NativeMethods.AttachThreadInput(myThread, fgThread, true);
+                NativeMethods.SetForegroundWindow(hwnd);
+                NativeMethods.BringWindowToTop(hwnd);
+                if (attached) NativeMethods.AttachThreadInput(myThread, fgThread, false);
+            }
+            catch (Exception ex) { Log.Warn("抢占前台失败: " + ex.Message); }
+        }
+
         /// <summary>以物理像素移动窗口（跨屏 / 混合 DPI 下比 Window.Left 更可靠）。</summary>
         public static void MoveToPixels(Window w, int xPx, int yPx)
         {
@@ -65,6 +89,92 @@ namespace GuluPet.Interop
             if (hwnd == IntPtr.Zero) return;
             NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, xPx, yPx, 0, 0,
                 NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+        }
+
+        /// <summary>以物理像素设置窗口位置与大小（跨屏 / 混合 DPI 下比 Window.Left/Top 更可靠）。</summary>
+        public static void SetRectPixels(Window w, int xPx, int yPx, int wPx, int hPx)
+        {
+            var hwnd = Handle(w);
+            if (hwnd == IntPtr.Zero) return;
+            NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, xPx, yPx, wPx, hPx,
+                NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+        }
+
+        /// <summary>
+        /// 所有显示器并集的**物理像素**矩形。
+        ///
+        /// 坑：当宿主进程不是 PerMonitorV2 时（例如用 `dotnet GuluPet.dll` 跑），
+        /// EnumDisplayMonitors / GetMonitorInfo / BitBlt 会返回按「系统 DPI」放大过的虚拟坐标，
+        /// 2880×1920@200% + 1920×1080@100% 会被报成 9600×2160。
+        /// 解决办法不是去猜缩放系数，而是把**线程**切到 PerMonitorV2 再问，拿到的就是真物理像素。
+        /// </summary>
+        public static RECT VirtualDesktopPx()
+        {
+            int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
+            IntPtr prev = IntPtr.Zero;
+            try { prev = NativeMethods.SetThreadDpiAwarenessContext(NativeMethods.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); }
+            catch { }
+
+            try
+            {
+                NativeMethods.MonitorEnumProc proc = delegate(IntPtr hMon, IntPtr hdc, IntPtr lprc, IntPtr data)
+                {
+                    var info = new MONITORINFO();
+                    info.cbSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(MONITORINFO));
+                    if (!NativeMethods.GetMonitorInfo(hMon, ref info)) return true;
+
+                    var m = info.rcMonitor;
+                    double scale = MonitorDpiScale(hMon);
+                    Log.Info("显示器(物理): " + m.Left + "," + m.Top + " " + m.Width + "x" + m.Height + " @" + scale);
+                    if (m.Left < left) left = m.Left;
+                    if (m.Top < top) top = m.Top;
+                    if (m.Right > right) right = m.Right;
+                    if (m.Bottom > bottom) bottom = m.Bottom;
+                    return true;
+                };
+
+                NativeMethods.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, proc, IntPtr.Zero);
+            }
+            catch (Exception ex) { Log.Warn("枚举显示器失败: " + ex.Message); }
+            finally
+            {
+                if (prev != IntPtr.Zero)
+                {
+                    try { NativeMethods.SetThreadDpiAwarenessContext(prev); } catch { }
+                }
+            }
+
+            if (left == int.MaxValue || right <= left || bottom <= top)
+            {
+                // 兜底：主屏
+                return GetPrimaryScreen().Monitor;
+            }
+            return new RECT { Left = left, Top = top, Right = right, Bottom = bottom };
+        }
+
+        /// <summary>系统 DPI 缩放（主屏）。</summary>
+        public static double SystemDpiScale()
+        {
+            try
+            {
+                uint dpi = NativeMethods.GetDpiForSystem();
+                if (dpi > 0) return dpi / 96.0;
+            }
+            catch { }
+            return 1.0;
+        }
+
+        /// <summary>某块显示器的 DPI 缩放。</summary>
+        public static double MonitorDpiScale(IntPtr hMonitor)
+        {
+            try
+            {
+                uint dx, dy;
+                if (NativeMethods.GetDpiForMonitor(hMonitor, 0, out dx, out dy) == 0 && dx > 0)
+                    return dx / 96.0;
+            }
+            catch { }
+            return 0;
         }
 
         public static void GetWindowRectPx(Window w, out RECT rect)

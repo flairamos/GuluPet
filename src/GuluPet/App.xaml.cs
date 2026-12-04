@@ -75,6 +75,11 @@ namespace GuluPet
             Instance = this;
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+            // 把 UI 线程显式切到 PerMonitorV2：否则（尤其是用 dotnet GuluPet.dll 跑时）
+            // GDI 与窗口坐标会被按系统 DPI 虚拟化，跨屏截图浮层会只覆盖一半大小
+            try { Interop.NativeMethods.SetThreadDpiAwarenessContext(Interop.NativeMethods.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); }
+            catch (Exception ex) { Log.Warn("设置线程 DPI 上下文失败: " + ex.Message); }
+
             AppPaths.Init();
             Log.Init();
             Log.Info("=== 咕噜桌宠启动 v" + VersionText + " ===");

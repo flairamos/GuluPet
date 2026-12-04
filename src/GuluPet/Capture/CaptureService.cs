@@ -52,22 +52,29 @@ namespace GuluPet.Capture
             {
                 POINT pt;
                 GetCursorPos(out pt);
-                var screen = Interop.WindowFx.GetScreenForPoint(pt.X, pt.Y);
-                double scale = DpiScaleForPoint(pt.X, pt.Y);
 
-                var frozen = ScreenCapture.CaptureMonitor(screen.Monitor);
+                // 覆盖整个虚拟桌面（所有显示器并集），鼠标可以跨到扩展屏继续框选
+                var virtualPx = Interop.WindowFx.VirtualDesktopPx();
+
+                // 跨越多个显示器时，窗口 DPI 由"占比最大的那块屏"决定；
+                // 用虚拟桌面中心点取缩放，正好等于系统采用的 DPI，画布才能和物理像素 1:1 对上
+                double scale = DpiScaleForPoint(virtualPx.Left + virtualPx.Width / 2,
+                                                virtualPx.Top + virtualPx.Height / 2);
+
+                var frozen = ScreenCapture.CaptureRegion(virtualPx);
                 if (_overlay != null)
                 {
                     try { _overlay.Close(); } catch { }
                     _overlay = null;
                 }
-                var overlay = new SnipOverlayWindow(screen.Monitor, frozen, scale);
+                var overlay = new SnipOverlayWindow(virtualPx, frozen, scale);
                 overlay.Finished += HandleResult;
                 overlay.Closed += delegate { if (ReferenceEquals(_overlay, overlay)) _overlay = null; };
                 _overlay = overlay;
                 overlay.Show();
                 overlay.Activate();
-                Log.Info("截图：开始，显示器 " + screen.Monitor.Width + "x" + screen.Monitor.Height + " @" + scale);
+                Log.Info("截图：开始，虚拟桌面 (" + virtualPx.Left + "," + virtualPx.Top + ") " +
+                         virtualPx.Width + "x" + virtualPx.Height + " @" + scale);
             }
             catch (Exception ex)
             {

@@ -98,8 +98,28 @@ namespace GuluPet.Capture
         /// <summary>抓整个显示器（物理像素）。</summary>
         public static BitmapSource CaptureMonitor(Interop.RECT monitor)
         {
-            var data = CaptureBgra(monitor.Left, monitor.Top, monitor.Width, monitor.Height);
-            return FromBgra(data, monitor.Width, monitor.Height);
+            return CaptureRegion(monitor);
+        }
+
+        /// <summary>抓任意物理矩形；跨屏截图时传虚拟桌面矩形，一次抓全所有显示器。</summary>
+        public static BitmapSource CaptureRegion(Interop.RECT rect)
+        {
+            // BitBlt 也受线程 DPI 虚拟化影响：切到 PerMonitorV2 才和显示器矩形处于同一套物理坐标
+            IntPtr prev = IntPtr.Zero;
+            try { prev = Interop.NativeMethods.SetThreadDpiAwarenessContext(Interop.NativeMethods.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); }
+            catch { }
+            try
+            {
+                var data = CaptureBgra(rect.Left, rect.Top, rect.Width, rect.Height);
+                return FromBgra(data, rect.Width, rect.Height);
+            }
+            finally
+            {
+                if (prev != IntPtr.Zero)
+                {
+                    try { Interop.NativeMethods.SetThreadDpiAwarenessContext(prev); } catch { }
+                }
+            }
         }
 
         /// <summary>从一张大图里裁一块（用于确认选区后取图）。</summary>

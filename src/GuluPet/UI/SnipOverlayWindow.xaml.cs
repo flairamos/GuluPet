@@ -25,8 +25,8 @@ namespace GuluPet.UI
     public partial class SnipOverlayWindow : Window
     {
         private readonly BitmapSource _frozen;
-        private readonly int _monitorX, _monitorY, _pxW, _pxH;
-        private readonly double _scale;
+        private readonly int _originX, _originY, _pxW, _pxH;
+        private double _scale;
 
         private bool _dragging;
         private bool _hasSelection;
@@ -35,26 +35,45 @@ namespace GuluPet.UI
 
         public event Action<SnipResult> Finished;
 
-        public SnipOverlayWindow(Interop.RECT monitorPx, BitmapSource frozen, double dpiScale)
+        /// <param name="rectPx">要覆盖的屏幕物理矩形；跨屏截图时就是整个虚拟桌面。</param>
+        public SnipOverlayWindow(Interop.RECT rectPx, BitmapSource frozen, double dpiScale)
         {
             InitializeComponent();
             _frozen = frozen;
-            _monitorX = monitorPx.Left;
-            _monitorY = monitorPx.Top;
-            _pxW = monitorPx.Width;
-            _pxH = monitorPx.Height;
+            _originX = rectPx.Left;
+            _originY = rectPx.Top;
+            _pxW = rectPx.Width;
+            _pxH = rectPx.Height;
             _scale = dpiScale <= 0 ? 1.0 : dpiScale;
 
-            Width = _pxW / _scale;
-            Height = _pxH / _scale;
-            Left = _monitorX / _scale;
-            Top = _monitorY / _scale;
+            ApplyLayout();
 
-            StageScale.ScaleX = 1.0 / _scale;
-            StageScale.ScaleY = 1.0 / _scale;
+            // 跨屏时窗口会横跨两种 DPI，WPF 的 DIP 换算会有舍入误差：
+            // 上屏后再用物理像素精确摆一次，保证覆盖范围和截图区域一像素不差
+            SourceInitialized += (s, e) =>
+            {
+                try { Interop.WindowFx.SetRectPixels(this, _originX, _originY, _pxW, _pxH); }
+                catch (Exception ex) { Core.Log.Warn("截图浮层定位失败: " + ex.Message); }
+            };
 
             Loaded += (s, e) =>
             {
+                // 窗口真正上屏后，它拿到的 DPI 才是准的（宿主进程的 DPI 上下文可能和主屏不同），
+                // 这里按实际 DPI 再摆一次，避免浮层只覆盖半个桌面
+                try
+                {
+                    var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this);
+                    double actual = dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0;
+                    if (Math.Abs(actual - _scale) > 0.01)
+                    {
+                        Core.Log.Info("截图浮层 DPI 修正: " + _scale + " -> " + actual);
+                        _scale = actual;
+                        ApplyLayout();
+                        Interop.WindowFx.SetRectPixels(this, _originX, _originY, _pxW, _pxH);
+                    }
+                }
+                catch (Exception ex) { Core.Log.Warn("截图浮层 DPI 修正失败: " + ex.Message); }
+
                 Stage.Width = _pxW;
                 Stage.Height = _pxH;
                 Backdrop.Source = _frozen;
@@ -67,6 +86,35 @@ namespace GuluPet.UI
                 Focus();
                 Keyboard.Focus(this);
             };
+        }
+
+        /// <summary>
+        /// 光标在画布里的位置（画布坐标 = 物理像素，原点 = 虚拟桌面左上角）。
+        /// 不用 WPF 的 e.GetPosition(Stage)：窗口横跨两种 DPI 时，它会在屏幕交界处按各自缩放换算，
+        /// 导致跨屏框选的起点跑到边界上。直接读物理光标位置最稳。
+        /// </summary>
+        private Point CursorInStage()
+        {
+            try
+            {
+                Interop.POINT pt;
+                if (Interop.NativeMethods.GetCursorPos(out pt))
+                    return new Point(pt.X - _originX, pt.Y - _originY);
+            }
+            catch { }
+            return new Point(0, 0);
+        }
+
+        /// <summary>窗口尺寸、位置、画布缩放都按当前 _scale 重新算一遍。</summary>
+        private void ApplyLayout()
+        {
+            double s = _scale <= 0 ? 1.0 : _scale;
+            Width = _pxW / s;
+            Height = _pxH / s;
+            Left = _originX / s;
+            Top = _originY / s;
+            StageScale.ScaleX = 1.0 / s;
+            StageScale.ScaleY = 1.0 / s;
         }
 
         private void PlaceTopTip()
@@ -82,7 +130,7 @@ namespace GuluPet.UI
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonDown(e);
-            var p = e.GetPosition(Stage);
+            var p = CursorInStage();
             _dragging = true;
             _hasSelection = false;
             _start = p;
@@ -97,7 +145,7 @@ namespace GuluPet.UI
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            var p = e.GetPosition(Stage);
+            var p = CursorInStage();
             if (_dragging)
             {
                 UpdateSelection(p);
@@ -114,7 +162,7 @@ namespace GuluPet.UI
             if (!_dragging) return;
             _dragging = false;
             ReleaseMouseCapture();
-            var p = e.GetPosition(Stage);
+            var p = CursorInStage();
             UpdateSelection(p);
 
             if (_sel.Width < 3 || _sel.Height < 3)
@@ -311,7 +359,7 @@ namespace GuluPet.UI
                 handler(new SnipResult
                 {
                     Image = image,
-                    Rect = new Int32Rect(_monitorX + _sel.X, _monitorY + _sel.Y, _sel.Width, _sel.Height),
+                    Rect = new Int32Rect(_originX + _sel.X, _originY + _sel.Y, _sel.Width, _sel.Height),
                     Action = action
                 });
             }
@@ -336,7 +384,7 @@ namespace GuluPet.UI
             ScrollTitle.Text = "滚动截图 · 区域 " + _sel.Width + " × " + _sel.Height;
             ScrollSub.Text = "在区域里滚动鼠标滚轮，滚到底后按回车结束，Esc 取消";
 
-            if (ScrollStarted != null) ScrollStarted(new Int32Rect(_monitorX + _sel.X, _monitorY + _sel.Y, _sel.Width, _sel.Height));
+            if (ScrollStarted != null) ScrollStarted(new Int32Rect(_originX + _sel.X, _originY + _sel.Y, _sel.Width, _sel.Height));
         }
 
         /// <summary>进入滚动态时把区域交给外部（外部负责抓帧与拼接）。</summary>
