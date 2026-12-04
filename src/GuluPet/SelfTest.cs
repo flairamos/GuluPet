@@ -861,6 +861,30 @@ namespace GuluPet
                 Assert("i18n：界面元素翻译成英文", translated);
                 Assert("i18n：切回中文能还原原文", restored);
 
+                // 贴图窗口：橙色边框必须在，且不遮挡鼠标操作
+                try
+                {
+                    var px = new byte[4 * 4 * 4];
+                    var bmp = System.Windows.Media.Imaging.BitmapSource.Create(4, 4, 96, 96,
+                        System.Windows.Media.PixelFormats.Bgra32, null, px, 4 * 4);
+                    var pin = new UI.PinWindow(bmp, new System.Windows.Point(0, 0), 1.0);
+                    var frame = pin.FindName("Frame") as System.Windows.Controls.Border;
+                    bool okBorder = frame != null
+                                    && frame.BorderThickness.Left >= 2
+                                    && frame.IsHitTestVisible == false;
+                    var brush = frame != null ? frame.BorderBrush as System.Windows.Media.SolidColorBrush : null;
+                    bool okColor = brush != null && brush.Color == (System.Windows.Media.Color)
+                        System.Windows.Media.ColorConverter.ConvertFromString("#FF8A65");
+                    pin.Close();
+                    Assert("贴图：有橙色边框且不拦截鼠标", okBorder);
+                    Assert("贴图：边框是主题橙色", okColor);
+                }
+                catch (Exception ex)
+                {
+                    Assert("贴图：橙色边框可用", false);
+                    Log.Warn("贴图边框检查失败: " + ex.Message);
+                }
+
                 App.Settings.Current.Lang = old ?? "zh";
             }
             catch (Exception ex)

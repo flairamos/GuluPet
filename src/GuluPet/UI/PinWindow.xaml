@@ -6,9 +6,13 @@
         ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
         Topmost="True" ShowActivated="True" Focusable="True" SnapsToDevicePixels="True">
     <Grid x:Name="Root">
-        <Border x:Name="Frame" BorderBrush="#66FFFFFF" BorderThickness="0" CornerRadius="2">
-            <Image x:Name="Pic" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
-        </Border>
+        <!-- 贴图本体：铺满窗口，保持 1:1，不做任何缩放 -->
+        <Image x:Name="Pic" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" />
+
+        <!-- 橙色细边框：贴在图像上面（不参与布局），跟浅色/深色背景都能区分开；不挡鼠标 -->
+        <Border x:Name="Frame" BorderBrush="{StaticResource Accent}" BorderThickness="2" CornerRadius="2"
+                IsHitTestVisible="False" SnapsToDevicePixels="True" />
+
         <!-- 右下角缩放握把 -->
         <Border x:Name="Grip" Width="14" Height="14" Background="#80000000" CornerRadius="0,0,2,0"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" Visibility="Collapsed"

@@ -112,7 +112,7 @@ namespace GuluPet.UI
 
         private void TriggerShowControls()
         {
-            Frame.BorderThickness = new Thickness(1);
+            Frame.BorderThickness = new Thickness(3);   // 悬停时加粗一点，提示可以拖动缩放
             Grip.Visibility = Visibility.Visible;
         }
 
