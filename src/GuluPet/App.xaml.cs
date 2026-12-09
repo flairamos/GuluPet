@@ -51,7 +51,7 @@ namespace GuluPet
                     var v = typeof(App).Assembly.GetName().Version;
                     return v.Major + "." + v.Minor + "." + v.Build;
                 }
-                catch { return "1.0.0"; }
+                catch { return "1.1.0"; }
             }
         }
 

@@ -24,6 +24,11 @@ if (-not (Test-Path $dotnet)) { $dotnet = "dotnet" }
 
 $proj = Join-Path $root "src\GuluPet\GuluPet.csproj"
 
+# 版本号只认 csproj，避免 exe / MSI / 发布说明各写各的
+$version = ((Select-String -Path $proj -Pattern '<Version>([^<]+)</Version>').Matches[0].Groups[1].Value).Trim()
+if (-not $version) { Write-Output "未从 csproj 读到 Version"; exit 1 }
+Write-Output "==> 版本: $version"
+
 # 结束正在运行的实例，避免输出文件被占用
 Get-CimInstance Win32_Process -Filter "Name='dotnet.exe'" -ErrorAction SilentlyContinue |
     Where-Object { $_.CommandLine -like "*GuluPet.dll*" } |
@@ -104,7 +109,17 @@ if ($Msi) {
         Write-Output "    未找到 wix 工具，跳过 MSI。安装方式： dotnet tool install --global wix --version 5.0.2"
     } else {
         $msiOut = Join-Path $root ("dist\" + $(if ($Framework) { "GuluPet-fx" } else { "GuluPet" }) + ".msi")
-        & $wix build (Join-Path $root "installer\GuluPet.wxs") -d SourceDir="$out" -d ProductVersion="1.0.0" -o "$msiOut"
+
+        # WixUI_InstallDir 需要 UI 扩展；装到当前用户的全局缓存，避免在仓库里生成 .wix 目录
+        $exts = (& $wix extension list -g 2>&1 | Out-String)
+        if ($exts -notmatch "WixToolset\.UI\.wixext") {
+            Write-Output "    安装 WiX UI 扩展（首次需要联网）..."
+            & $wix extension add -g WixToolset.UI.wixext/5.0.2 | Out-Null
+        }
+
+        & $wix build (Join-Path $root "installer\GuluPet.wxs") `
+            -ext WixToolset.UI.wixext -arch x64 -culture zh-CN `
+            -d SourceDir="$out" -d ProductVersion="$version" -o "$msiOut"
         if ($LASTEXITCODE -eq 0 -and (Test-Path $msiOut)) {
             $msiSize = [math]::Round((Get-Item $msiOut).Length / 1MB, 1)
             Write-Output "    MSI: $msiOut ($msiSize MB)"

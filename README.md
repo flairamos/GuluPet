@@ -18,7 +18,7 @@
 
 | 项目 | 说明 |
 |---|---|
-| 安装包（推荐） | [`dist/GuluPet.msi`](dist/GuluPet.msi) — 按用户安装，不需要管理员权限，自带开始菜单/桌面快捷方式，**装完即用、无需 .NET** |
+| 安装包（推荐） | [`dist/GuluPet.msi`](dist/GuluPet.msi) — 按用户安装，不需要管理员权限，**可自选安装目录**，自带开始菜单/桌面快捷方式，**装完即用、无需 .NET** |
 | 免安装版 | [`dist/GuluPet-fx/GuluPet.exe`](dist/GuluPet-fx/GuluPet.exe) — 20 MB，**需要 .NET 8 桌面运行时**；不想装运行时请用上面的 MSI |
 | 系统要求 | Windows 10 1809+ / Windows 11，x64 |
 | 常驻资源 | **空闲内存 ≈ 115 MB（私有 54 MB）、空闲 CPU ≈ 0.23%**，详见[性能实测](#性能实测) |
@@ -57,7 +57,7 @@
 
 ### 截图套件（Snipaste 向）
 
-| 选区截图（冻结屏 + 放大镜 + 工具条） | 滚动长图的区域框 | 贴图置顶 |
+| 选区截图（冻结屏 + 标注工具条） | 滚动长图的区域框 | 贴图置顶 |
 |---|---|---|
 | <img src="docs/screenshots/14-snip-overlay.png" width="300"> | <img src="docs/screenshots/15-longshot-frame.png" width="300"> | <img src="docs/screenshots/16-pin.png" width="300"> |
 
@@ -102,7 +102,7 @@
 |---|---|
 | <img src="docs/screenshots/35-settings-chat.png" width="260"> | <img src="docs/screenshots/38-settings-backup.png" width="260"> |
 
-> 全部截图都是当前版本（v1.0.0）实拍，按界面重新编号；中文版为主，英文界面可通过设置里的语言按钮随时切换。
+> 全部截图都是当前版本（v1.1.0）实拍，按界面重新编号；中文版为主，英文界面可通过设置里的语言按钮随时切换。
 
 ---
 
@@ -110,8 +110,10 @@
 
 ### 方式一：装 MSI（推荐，免 .NET）
 
-1. 双击 `dist\GuluPet.msi`，装到 `%LocalAppData%\Programs\GuluPet`（不弹 UAC、不写系统目录）。
-2. 开始菜单 / 桌面会出现 **GuluPet** 快捷方式；卸载走「设置 → 应用」。
+1. 双击 `dist\GuluPet.msi`，按向导安装；默认装到 `%LocalAppData%\Programs\GuluPet`（不弹 UAC、不写系统目录），
+   在「目标文件夹」页可以改到其它位置（点「更改」选择）。向导是中文的，没有多余的许可证页。
+2. 开始菜单 / 桌面会出现 **GuluPet** 快捷方式；卸载走「设置 → 应用 → 已安装的应用 → GuluPet → 卸载」，
+   安装目录、快捷方式和卸载项会一起清掉。
 3. 首次启动会走三步引导：**选形象 → 确认工作模式 → 试一下互动**（可跳过）。
 
 ### 方式二：免安装
@@ -182,7 +184,10 @@
 
 ![截图选区](docs/screenshots/14-snip-overlay.png)
 
-- **`F1` 截图**：冻结整屏 → 遮罩压暗 → 拖拽选区（带放大镜、尺寸提示、`Shift` 正方形、方向键微调、`Ctrl` 全屏）。
+- **`F1` 截图**：冻结整屏 → 遮罩压暗 → 拖拽选区（带尺寸提示、`Shift` 正方形、方向键微调、`Ctrl` 全屏）。
+- **选区标注**：工具条里可用**矩形 / 箭头 / 文字 / 马赛克 / 序号**做标注，文字在图上直接点击输入（Enter 确认、Esc 取消）；
+  马赛克拖出区域即可打码，序号点一下自动递增（撤销后自动重排）；7 种颜色 + 细 / 粗线宽，`Ctrl+Z` / `Ctrl+Y` 撤销重做。
+  标注会合成进复制 / 保存 / 贴图的结果。
 - **`Enter` / `Ctrl+C` 复制**、**`Ctrl+S` 保存**到 `图片\咕噜截图`、**`Ctrl+L` 滚动长图**、**`Ctrl+G` 录 GIF**、`Esc` 取消。
 - **`F3` 贴图**：把刚才的截图钉在屏幕上；拖动移动、滚轮缩放、`Ctrl+滚轮` 透明度、双击复原、右键菜单（复制/另存/置顶/关闭）、`Esc` 关闭。
 - **滚动长图**（选区外框只画在选区内侧之外，不会被截进图里；滚到底会自动完成，也可以按回车）：框选区域后在目标窗口里滚动滚轮，自动按重叠区域拼接成一张长图（灰度互相关求偏移，重叠 <20% 判到底；上限 20000px），`Enter` 完成。
@@ -367,6 +372,7 @@ powershell -File build.ps1
 powershell -File build.ps1 -Framework
 
 # 打 MSI 安装包（产物 dist\GuluPet.msi；需要 WiX 5：dotnet tool install --global wix --version 5.0.2）
+# 首次会通过 wix extension add 安装 WixToolset.UI.wixext（安装目录选择界面）
 powershell -File build.ps1 -Msi
 
 # 构建 + 自检

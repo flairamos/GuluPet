@@ -3,15 +3,19 @@
   咕噜桌宠 · 安装包定义（WiX v4+）
 
   设计取舍：
-    · 按用户安装（perUser）：装到 %LocalAppData%\Programs\GuluPet，不需要管理员权限、不弹 UAC。
+    · 按用户安装（perUser）：默认装到 %LocalAppData%\Programs\GuluPet，不需要管理员权限、不弹 UAC；
+      安装向导里可以改到任意有写权限的目录（WixUI_InstallDir）。
     · 单文件应用：MSI 里就一个 GuluPet.exe，卸载时连目录一起清掉。
-    · 开始菜单 + 桌面快捷方式，卸载项显示在「应用和功能」里。
+    · 开始菜单 + 桌面快捷方式，卸载项显示在「应用和功能」里，可以直接右键卸载。
     · 不做开机自启（程序自己有开关），避免装完就偷偷进启动项。
 
-  构建：
-    wix build installer\GuluPet.wxs -d SourceDir=dist\GuluPet -d ProductVersion=1.0.0 -o dist\GuluPet.msi
+  构建（需要 WiX 5 + UI 扩展）：
+    wix extension add WixToolset.UI.wixext/5.0.2
+    wix build installer\GuluPet.wxs -ext WixToolset.UI.wixext -arch x64 -culture zh-CN ^
+      -d SourceDir=dist\GuluPet -d ProductVersion=1.1.0 -o dist\GuluPet.msi
 -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="GuluPet"
            Manufacturer="GuluPet"
            Version="$(var.ProductVersion)"
@@ -22,12 +26,23 @@
            Compressed="yes"
            InstallerVersion="500">
 
-    <SummaryInformation Description="GuluPet 咕噜桌宠" Manufacturer="GuluPet" />
-
     <MajorUpgrade DowngradeErrorMessage="已经安装了更新版本的咕噜桌宠。" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <!-- 安装目录：%LocalAppData%\Programs\GuluPet -->
+    <!-- 安装向导：欢迎 → 选择安装目录 → 确认 → 进度 → 完成 -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+    <!-- 跳过自带的许可证页（占位是 Lorem ipsum，没必要让用户点）：
+         欢迎页的「下一步」直接进选择目录，选择目录的「上一步」回到欢迎页。 -->
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="1" />
+    </UI>
+
+    <!-- 让「应用和功能」显示安装位置（Property 表不展开 [INSTALLFOLDER]，用 SetProperty 在运行时写入） -->
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" Before="InstallInitialize" Sequence="execute" />
+
+    <!-- 安装目录：默认 %LocalAppData%\Programs\GuluPet，可在向导里修改 -->
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsFolder" Name="Programs">
         <Directory Id="INSTALLFOLDER" Name="GuluPet" />
@@ -45,6 +60,11 @@
       <ComponentRef Id="AppShortcuts" />
     </Feature>
   </Package>
+
+  <Fragment>
+    <!-- 进度 / 错误提示也用中文（否则只有对话框是中文，进度条还是英文） -->
+    <UIRef Id="WixUI_ErrorProgressText" />
+  </Fragment>
 
   <Fragment>
     <!-- 应用本体：把发布目录里的文件全收进来（当前只有一个 GuluPet.exe） -->

@@ -263,7 +263,7 @@ namespace GuluPet.Data
                         w.Write("{\n");
                         w.Write("  \"app\": \"GuluPet\",\n");
                         w.Write("  \"schemaVersion\": 1,\n");
-                        w.Write("  \"version\": \"1.0.0\",\n");
+                        w.Write("  \"version\": \"" + App.VersionText + "\",\n");
                         w.Write("  \"exportedAt\": \"" + DateTime.Now.ToString("o") + "\",\n");
                         w.Write("  \"includeStash\": " + (includeStash ? "true" : "false") + ",\n");
                         w.Write("  \"files\": " + files + "\n");

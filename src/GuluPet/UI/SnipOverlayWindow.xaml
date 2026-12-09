@@ -7,6 +7,39 @@
         Topmost="True" ShowActivated="True" Focusable="True" Cursor="Cross"
         SnapsToDevicePixels="True" UseLayoutRounding="False">
 
+    <Window.Resources>
+        <!-- 工具按钮：比动作按钮更紧凑一点 -->
+        <Style x:Key="SnipTool" TargetType="Button" BasedOn="{StaticResource SnipBtn}">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- 颜色色块 -->
+        <Style x:Key="SnipColor" TargetType="Button">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Ring" CornerRadius="9" BorderThickness="2"
+                                BorderBrush="{TemplateBinding BorderBrush}" Padding="2">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="6"
+                                    BorderBrush="#33000000" BorderThickness="1" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="#66E8A87C" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
     <Grid x:Name="Root">
         <Canvas x:Name="Stage" ClipToBounds="True">
             <Canvas.LayoutTransform>
@@ -23,6 +56,11 @@
             <Rectangle x:Name="SelRect" Visibility="Collapsed" IsHitTestVisible="False" />
             <Rectangle x:Name="SelBorder" Visibility="Collapsed" Stroke="#FFFFFFFF" StrokeThickness="1"
                        IsHitTestVisible="False" />
+
+            <!-- 标注层（矩形 / 箭头 / 文字 / 马赛克 / 序号），坐标同画布：物理像素 -->
+            <Canvas x:Name="AnnoLayer" />
+            <!-- 文字输入层：独立一层，避免撤销/重绘时把输入框一起清掉 -->
+            <Canvas x:Name="TextEditLayer" />
 
             <!-- 辅助线 -->
             <Line x:Name="GuideH" Visibility="Collapsed" Stroke="#66FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
@@ -41,16 +79,57 @@
                     <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Color="#000000" Opacity="0.28"
                                       RenderingBias="Performance" />
                 </Border.Effect>
-                <StackPanel Orientation="Horizontal">
-                    <Button x:Name="BtnCopy" Style="{StaticResource SnipBtn}" Content="复制" Click="Copy_Click" />
-                    <Button x:Name="BtnPin" Style="{StaticResource SnipBtn}" Content="贴图" Click="Pin_Click" />
-                    <Button x:Name="BtnSave" Style="{StaticResource SnipBtn}" Content="保存" Click="Save_Click" />
-                    <Button x:Name="BtnScroll" Style="{StaticResource SnipBtn}" Content="长图" Click="Scroll_Click"
-                            ToolTip="选中区域后，滚动页面内容，自动拼成一张长图" />
-                    <Button x:Name="BtnGif" Style="{StaticResource SnipBtn}" Content="GIF" Click="Gif_Click"
-                            ToolTip="录制选中区域为 GIF 动图" />
-                    <Rectangle Width="1" Fill="#22000000" Margin="4,6" />
-                    <Button x:Name="BtnCancel" Style="{StaticResource SnipBtn}" Content="取消" Click="Cancel_Click" />
+                <StackPanel Orientation="Vertical">
+                    <StackPanel Orientation="Horizontal">
+                        <!-- 标注工具 -->
+                        <Button x:Name="BtnSelect" Style="{StaticResource SnipTool}" Content="选区"
+                                Click="Tool_Click" Tag="Select" ToolTip="拖动重新框选区域 (V)" />
+                        <Button x:Name="BtnRect" Style="{StaticResource SnipTool}" Content="矩形"
+                                Click="Tool_Click" Tag="Rect" ToolTip="画矩形框 (R)" />
+                        <Button x:Name="BtnArrow" Style="{StaticResource SnipTool}" Content="箭头"
+                                Click="Tool_Click" Tag="Arrow" ToolTip="画箭头 (A)" />
+                        <Button x:Name="BtnText" Style="{StaticResource SnipTool}" Content="文字"
+                                Click="Tool_Click" Tag="Text" ToolTip="在图上点一下输入文字 (T)" />
+                        <Button x:Name="BtnMosaic" Style="{StaticResource SnipTool}" Content="马赛克"
+                                Click="Tool_Click" Tag="Mosaic" ToolTip="拖动为敏感信息打码 (M)" />
+                        <Button x:Name="BtnNumber" Style="{StaticResource SnipTool}" Content="序号"
+                                Click="Tool_Click" Tag="Number" ToolTip="点击放置序号，自动递增 (N)" />
+                        <Rectangle Width="1" Fill="#22000000" Margin="4,5" />
+                        <Button x:Name="BtnUndo" Style="{StaticResource SnipTool}" Content="撤销"
+                                Click="Undo_Click" ToolTip="撤销上一个标注 (Ctrl+Z)" IsEnabled="False" />
+                        <Button x:Name="BtnRedo" Style="{StaticResource SnipTool}" Content="重做"
+                                Click="Redo_Click" ToolTip="重做 (Ctrl+Y)" IsEnabled="False" />
+                        <Rectangle Width="1" Fill="#22000000" Margin="4,5" />
+
+                        <!-- 动作 -->
+                        <Button x:Name="BtnCopy" Style="{StaticResource SnipBtn}" Content="复制" Click="Copy_Click" />
+                        <Button x:Name="BtnPin" Style="{StaticResource SnipBtn}" Content="贴图" Click="Pin_Click" />
+                        <Button x:Name="BtnSave" Style="{StaticResource SnipBtn}" Content="保存" Click="Save_Click" />
+                        <Button x:Name="BtnScroll" Style="{StaticResource SnipBtn}" Content="长图" Click="Scroll_Click"
+                                ToolTip="选中区域后，滚动页面内容，自动拼成一张长图" />
+                        <Button x:Name="BtnGif" Style="{StaticResource SnipBtn}" Content="GIF" Click="Gif_Click"
+                                ToolTip="录制选中区域为 GIF 动图" />
+                        <Rectangle Width="1" Fill="#22000000" Margin="4,5" />
+                        <Button x:Name="BtnCancel" Style="{StaticResource SnipBtn}" Content="取消" Click="Cancel_Click" />
+                    </StackPanel>
+
+                    <!-- 颜色与线宽 -->
+                    <StackPanel x:Name="StyleBar" Orientation="Horizontal" Margin="4,5,0,1">
+                        <TextBlock Text="颜色" Foreground="#FF7A6A5C" FontSize="11.5" VerticalAlignment="Center"
+                                   Margin="0,0,2,0" />
+                        <Button Style="{StaticResource SnipColor}" Background="#FFF44336" Tag="#FFF44336" Click="Color_Click" ToolTip="红色" />
+                        <Button Style="{StaticResource SnipColor}" Background="#FFFF9800" Tag="#FFFF9800" Click="Color_Click" ToolTip="橙色" />
+                        <Button Style="{StaticResource SnipColor}" Background="#FFFFD600" Tag="#FFFFD600" Click="Color_Click" ToolTip="黄色" />
+                        <Button Style="{StaticResource SnipColor}" Background="#FF43A047" Tag="#FF43A047" Click="Color_Click" ToolTip="绿色" />
+                        <Button Style="{StaticResource SnipColor}" Background="#FF2196F3" Tag="#FF2196F3" Click="Color_Click" ToolTip="蓝色" />
+                        <Button Style="{StaticResource SnipColor}" Background="#FF212121" Tag="#FF212121" Click="Color_Click" ToolTip="黑色" />
+                        <Button Style="{StaticResource SnipColor}" Background="#FFFFFFFF" Tag="#FFFFFFFF" Click="Color_Click" ToolTip="白色" />
+                        <Rectangle Width="1" Fill="#22000000" Margin="8,2" />
+                        <TextBlock Text="线宽" Foreground="#FF7A6A5C" FontSize="11.5" VerticalAlignment="Center"
+                                   Margin="0,0,2,0" />
+                        <Button x:Name="BtnThin" Style="{StaticResource SnipTool}" Content="细" Click="Thin_Click" ToolTip="细线" />
+                        <Button x:Name="BtnThick" Style="{StaticResource SnipTool}" Content="粗" Click="Thick_Click" ToolTip="粗线" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
@@ -65,7 +144,8 @@
 
             <!-- 顶部操作提示 -->
             <Border x:Name="TopTip" Background="#B3000000" CornerRadius="6" Padding="10,5">
-                <TextBlock Text="拖拽选择区域 · 回车复制 · Ctrl+S 保存 · Ctrl+L 长图 · Ctrl+G 录制 · Esc 取消"
+                <TextBlock x:Name="TopTipText"
+                           Text="拖拽选择区域 · 矩形/箭头/文字/马赛克/序号标注 · Ctrl+Z 撤销 · 回车复制 · Ctrl+S 保存 · Ctrl+L 长图 · Ctrl+G 录制 · Esc 取消"
                            Foreground="#EEFFFFFF" FontSize="12" />
             </Border>
         </Canvas>
