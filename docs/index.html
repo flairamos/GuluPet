@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>咕噜桌宠 GuluPet · Windows 桌面宠物 · 完全离线开源免费</title>
+  <meta name="description" content="咕噜桌宠（GuluPet）是一款完全离线、零服务端、无账号的 Windows 桌面宠物：会卖萌、能叫你起床、陪你专注、帮你收文件，还自带截图/贴图/长图/GIF 与标注工具。免费开源，无广告无内购。">
+  <meta name="theme-color" content="#FF8A65">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="咕噜桌宠 GuluPet">
+  <meta property="og:title" content="咕噜桌宠 GuluPet · 会提醒、能截图、还会收文件的 Windows 桌面宠物">
+  <meta property="og:description" content="完全离线、零服务端、无账号、免费开源。可自选目录的 MSI 安装包，装完即用、无需 .NET。">
+  <meta property="og:url" content="https://flairamos.github.io/GuluPet/">
+  <meta property="og:image" content="https://flairamos.github.io/GuluPet/screenshots/01-pet-bubble.png">
+</head>
+<body id="top">
+  <a class="skip-link" href="#download">跳到下载</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="咕噜桌宠 首页">
+        <img class="brand-mark" src="favicon.svg" width="36" height="36" alt="">
+        <span class="brand-name">咕噜桌宠<small>GuluPet</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="展开导航菜单">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="页面导航">
+        <a href="#features">功能</a>
+        <a href="#skins">形象</a>
+        <a href="#gallery">截图</a>
+        <a href="#download">下载</a>
+        <a href="#start">上手</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/flairamos/GuluPet" rel="noopener">GitHub ↗</a>
+      </nav>
+      <a class="btn btn-primary btn-sm header-cta" href="#download">立即下载</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> v1.1.0 已发布 · 完全离线 · 开源免费</p>
+          <h1>住在桌面上的<br><span class="hl">治愈系小宠物</span></h1>
+          <p class="lead">咕噜桌宠不只会卖萌：它还能叫你起床、陪你专注、帮你收文件，顺手还自带一套 Snipaste 向截图工具。零联网、零账号、零第三方依赖，所有功能都免费。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/flairamos/GuluPet/releases/download/v1.1.0/GuluPet.msi">
+              下载 MSI 安装包
+              <span>推荐 · 69.1 MB · 免 .NET</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/flairamos/GuluPet/releases/download/v1.1.0/GuluPet.exe">
+              下载免安装版
+              <span>20.3 MB · 需 .NET 8 运行时</span>
+            </a>
+          </div>
+          <ul class="hero-meta">
+            <li>Windows 10 / 11 · x64</li>
+            <li>不弹 UAC、可选安装目录</li>
+            <li>无广告、无内购、无服务端</li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="pet-stage">
+            <img src="site/skin-cat.png" width="444" height="486" alt="奶油布丁猫坐在桌面上说话">
+          </div>
+          <span class="float-chip chip-a">空闲内存 ≈ 115 MB</span>
+          <span class="float-chip chip-b">完全离线 · 零上传</span>
+          <span class="float-chip chip-c">截图 · 贴图 · 长图 · GIF</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats" aria-label="核心指标">
+      <div class="wrap stats-grid">
+        <div class="stat"><strong>≈115 MB</strong><span>空闲内存（私有 54 MB）</span></div>
+        <div class="stat"><strong>≈0.23%</strong><span>空闲 CPU 占用</span></div>
+        <div class="stat"><strong>118 项</strong><span>无界面自检全部通过</span></div>
+        <div class="stat"><strong>0 个</strong><span>第三方 NuGet 依赖</span></div>
+        <div class="stat"><strong>3 套</strong><span>内置形象，可导入自定义</span></div>
+      </div>
+    </section>
+
+    <!-- Skins -->
+    <section id="skins" class="section skins">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">内置形象</p>
+          <h2>三套性格不同的桌宠，随时切换数据不丢</h2>
+          <p>奶油布丁、薄荷团子、星尘小狐，各有专属配饰与动作台词；好感度、等级、共同天数与形象解耦，换皮肤不影响养成。</p>
+        </div>
+        <div class="skin-grid">
+          <article class="skin-card">
+            <div class="skin-img"><img src="site/skin-cat.png" width="444" height="486" loading="lazy" alt="奶油布丁猫，默认形象"></div>
+            <h3>奶油布丁</h3>
+            <p>默认的奶油色小猫，软乎乎的经典款。</p>
+          </article>
+          <article class="skin-card">
+            <div class="skin-img"><img src="site/skin-mint.png" width="410" height="500" loading="lazy" alt="薄荷团子形象"></div>
+            <h3>薄荷团子</h3>
+            <p>清清爽爽的薄荷色团子，自带薄荷叶配饰。</p>
+          </article>
+          <article class="skin-card">
+            <div class="skin-img"><img src="site/skin-fox.png" width="410" height="500" loading="lazy" alt="星尘小狐形象"></div>
+            <h3>星尘小狐</h3>
+            <p>耳朵尖尖的小狐狸，围着小星星围巾。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">功能一览</p>
+          <h2>不止卖萌，是个能干活的小助手</h2>
+          <p>桌面宠物、提醒与专注、轻量文件管理、截图套件、形象工坊、对话扩展——全部塞进一个常驻不到 120 MB 的原生 Windows 程序里。</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🐾</span>
+            <h3>桌面宠物与养成</h3>
+            <p>10 组动画状态（待机 / 漫步 / 睡觉 / 开心 / 进食 / 被拎起…），头、身体、尾巴差异化互动；喂食、好感度、等级、共同天数；拖到哪就固定在哪，支持多屏与 200% DPI，透明像素天然鼠标穿透。</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">⏰</span>
+            <h3>提醒与专注</h3>
+            <p>单次 / 周重复闹钟、贪睡与错过提示、睡眠唤醒；番茄钟（专注 / 短休 / 长休 + 进度环 + 今日统计）；待办清单与宠物右上角未完成徽章；喝水、护眼 20-20-20、久坐提醒；勿扰时段、白噪音、语音朗读与 .ics 日历导入。</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🗂️</span>
+            <h3>轻量文件管理</h3>
+            <p>把文件或文件夹拖到宠物身上就收进「文件箱」，可打开、取回原处、删除到回收站；桌面整理按文档 / 图片 / 压缩包 / 安装包等自动归档，整理前可预览、整理后可一键撤销；支持快捷目录与自定义存放位置。</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">✂️</span>
+            <h3>截图套件（Snipaste 向）</h3>
+            <p>F1 冻结全屏框选，支持跨屏；工具条提供矩形、箭头、文字、马赛克、序号标注，7 种颜色、细 / 粗线宽、撤销重做，标注会合成进复制 / 保存 / 贴图；F3 贴图置顶缩放；Ctrl+L 滚动长图；Ctrl+G 录制 GIF。</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🎨</span>
+            <h3>形象工坊与配饰</h3>
+            <p>导入别人做的 zip 形象包（路径穿越与帧数校验）；可视化工坊：选一个装着 PNG 的文件夹，自动归类、实时预览、一键导出或直接试用；skin.json 支持配饰图层与声明式行为包（定时台词、整点报时等）。</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">💬</span>
+            <h3>对话与扩展</h3>
+            <p>默认零配置：16 类本地技能覆盖时间、日期、闹钟、番茄钟、文件箱、情绪安抚等；想接入 AI 可在设置里填任意 OpenAI 兼容接口（自定义人设与模型），API Key 用 Windows DPAPI 加密保存，接口出错自动回退本地。</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🔐</span>
+            <h3>隐私与数据</h3>
+            <p>零网络请求、零服务端、无账号（代码里没有 HttpClient / Socket）；设置、养成、闹钟、待办等可打包成 .gpbak 备份，支持可选口令加密（PBKDF2-SHA256 + AES-GCM）并迁移到新电脑；支持便携模式与数据目录迁移，诊断包自动脱敏。</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon" aria-hidden="true">🌏</span>
+            <h3>细节与双语</h3>
+            <p>中文 / English 全量即时切换，不用重启；全局快捷键可直接按键录入并检测是否被占用；托盘常驻、资源管理器重启后自动重挂图标；可选开机自启、工作模式、全屏自动隐藏；剪贴板历史只存内存，退出即清。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section id="gallery" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">界面速览</p>
+          <h2>实拍截图</h2>
+          <p>全部为当前版本（v1.1.0）的中文界面实拍；英文界面可在设置里一键切换。点击图片可放大查看。</p>
+        </div>
+
+        <div class="gallery">
+          <figure class="shot wide">
+            <a class="shot-link" href="screenshots/14-snip-overlay.png" data-caption="截图选区与标注工具条：矩形 / 箭头 / 文字 / 马赛克 / 序号">
+              <img src="screenshots/14-snip-overlay.png" width="1480" height="820" loading="lazy" alt="截图选区与标注工具条">
+            </a>
+            <figcaption>选区截图与标注：矩形 / 箭头 / 文字 / 马赛克 / 序号</figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-link" href="screenshots/06-alarm-panel.png" data-caption="闹钟面板：单次 / 按周重复、贪睡与睡眠唤醒">
+              <img src="screenshots/06-alarm-panel.png" width="1400" height="1150" loading="lazy" alt="闹钟面板">
+            </a>
+            <figcaption>闹钟面板</figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-link" href="screenshots/08-pomodoro.png" data-caption="番茄钟：专注 / 短休 / 长休与今日统计">
+              <img src="screenshots/08-pomodoro.png" width="448" height="600" loading="lazy" alt="番茄钟面板">
+            </a>
+            <figcaption>番茄钟</figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-link" href="screenshots/10-todo.png" data-caption="待办清单：到点提醒，右上角徽章同步未完成条数">
+              <img src="screenshots/10-todo.png" width="1040" height="760" loading="lazy" alt="待办清单面板">
+            </a>
+            <figcaption>待办清单</figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-link" href="screenshots/11-file-stash.png" data-caption="文件箱：把文件拖到宠物身上即可暂存">
+              <img src="screenshots/11-file-stash.png" width="564" height="620" loading="lazy" alt="文件箱面板">
+            </a>
+            <figcaption>文件箱</figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-link" href="screenshots/04-onboarding.png" data-caption="首次引导：选形象 → 起名字 → 试一试">
+              <img src="screenshots/04-onboarding.png" width="1360" height="1090" loading="lazy" alt="首次引导界面">
+            </a>
+            <figcaption>首次引导</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <a class="shot-link" href="screenshots/18-workshop.png" data-caption="形象工坊：选文件夹 → 自动归类 → 实时预览 → 导出">
+              <img src="screenshots/18-workshop.png" width="1660" height="1300" loading="lazy" alt="形象工坊界面">
+            </a>
+            <figcaption>形象工坊：选文件夹 → 自动归类 → 预览 → 导出 / 试用</figcaption>
+          </figure>
+          <figure class="shot">
+            <a class="shot-link" href="screenshots/12-organize-preview.png" data-caption="桌面整理预览：确认后再执行，可一键撤销">
+              <img src="screenshots/12-organize-preview.png" width="1170" height="1130" loading="lazy" alt="桌面整理预览">
+            </a>
+            <figcaption>桌面整理预览</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <a class="shot-link" href="screenshots/30-settings-zh.png" data-caption="设置中心：中文 / English 一键即时切换">
+              <img src="screenshots/30-settings-zh.png" width="1520" height="1240" loading="lazy" alt="设置中心">
+            </a>
+            <figcaption>设置中心（共 10 个分页，中英即时切换）</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section id="download" class="section section-dark">
+      <div class="wrap">
+        <div class="section-head section-head-light">
+          <p class="kicker">下载 v1.1.0</p>
+          <h2>选一种方式开始</h2>
+          <p>推荐使用 MSI 安装包：按用户安装、不弹 UAC、安装时可自选目录、装完即用无需 .NET。所有下载均在 GitHub Releases 上。</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="dl-card dl-featured">
+            <span class="dl-badge">推荐</span>
+            <h3>GuluPet.msi</h3>
+            <p class="dl-size">Windows 安装包（x64） · 69.1 MB</p>
+            <ul class="dl-points">
+              <li>按用户安装，不需要管理员权限、不弹 UAC</li>
+              <li>默认装到 <code>%LocalAppData%\Programs\GuluPet</code>，向导里可点「更改」自选目录</li>
+              <li>中文向导，自动创建开始菜单与桌面快捷方式</li>
+              <li>自带所需运行时，<strong>无需安装 .NET</strong></li>
+              <li>卸载走「设置 → 应用 → 已安装的应用 → GuluPet」，目录与快捷方式一起清掉</li>
+            </ul>
+            <a class="btn btn-primary btn-block" href="https://github.com/flairamos/GuluPet/releases/download/v1.1.0/GuluPet.msi">下载 GuluPet.msi</a>
+          </article>
+
+          <div class="dl-side">
+            <article class="dl-card">
+              <h3>GuluPet.exe</h3>
+              <p class="dl-size">免安装版 · 20.3 MB</p>
+              <p>双击即用，需要先安装 <a href="https://dotnet.microsoft.com/download/dotnet/8.0" rel="noopener">.NET 8 桌面运行时（x64）</a>。适合不想装 MSI 或想放进 U 盘随身的场景。</p>
+              <a class="btn btn-ghost-light btn-block" href="https://github.com/flairamos/GuluPet/releases/download/v1.1.0/GuluPet.exe">下载 GuluPet.exe</a>
+            </article>
+            <article class="dl-card">
+              <h3>GuluPet-Dev.cer</h3>
+              <p class="dl-size">自签名开发证书公钥 · 740 B</p>
+              <p>安装包与 exe 均使用自签名证书（<code>CN=GuluPet Dev</code>）签名，首次运行 SmartScreen 可能提示未知发布者。把 .cer 导入「受信任的根证书颁发机构」后提示消失。</p>
+              <a class="btn btn-ghost-light btn-block" href="https://github.com/flairamos/GuluPet/releases/download/v1.1.0/GuluPet-Dev.cer">下载 GuluPet-Dev.cer</a>
+            </article>
+          </div>
+        </div>
+
+        <details class="checksum">
+          <summary>查看 SHA256 校验值</summary>
+          <pre><code>DFE0C06A2E75A79640EC04445C1350BFD4C50992009CDE688D71B53664EDD558  GuluPet.msi
+49CBB9D9FAFB44FB4C1A7AA76DFC814A42486BA5894DA133B186500AF7FAEED5  GuluPet.exe
+EC0E20AB01AD6C9369D5361C67137C35D28985D9AF0C0DB7E20867ACD905FAD0  GuluPet-Dev.cer</code></pre>
+        </details>
+
+        <p class="dl-foot">
+          历史版本与发布说明：
+          <a href="https://github.com/flairamos/GuluPet/releases" rel="noopener">GitHub Releases</a> ·
+          <a href="https://github.com/flairamos/GuluPet/blob/main/docs/RELEASE-v1.1.0.md" rel="noopener">v1.1.0 发布说明</a> ·
+          <a href="https://github.com/flairamos/GuluPet/blob/main/docs/RELEASE-NOTES.md" rel="noopener">更新日志</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Quick start -->
+    <section id="start" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">三步上手</p>
+          <h2>装好之后怎么玩</h2>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-no">1</span>
+            <h3>双击安装</h3>
+            <p>运行 <code>GuluPet.msi</code>，在「目标文件夹」页可以点「更改」选择安装目录；一路「下一步」即可，无需管理员权限。</p>
+          </li>
+          <li class="step">
+            <span class="step-no">2</span>
+            <h3>选形象、起名字</h3>
+            <p>首次启动有三步引导：选形象 → 确认工作模式 → 试一下互动，也可以直接跳过。宠物会出现在桌面右下角。</p>
+          </li>
+          <li class="step">
+            <span class="step-no">3</span>
+            <h3>右键宠物打开菜单</h3>
+            <p>待办、闹钟、文件箱、桌面整理、装扮、快捷目录、设置都在右键菜单里；把文件拖到它身上即可收进文件箱。</p>
+          </li>
+        </ol>
+
+        <div class="hotkeys-card">
+          <h3>默认快捷键</h3>
+          <div class="hotkeys">
+            <div class="hotkey"><kbd>F1</kbd><span>截图框选</span></div>
+            <div class="hotkey"><kbd>F3</kbd><span>贴图置顶</span></div>
+            <div class="hotkey"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd><span>召唤 / 收起宠物</span></div>
+            <div class="hotkey"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd><span>打开番茄钟</span></div>
+            <div class="hotkey"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd><span>打开待办清单</span></div>
+            <div class="hotkey"><kbd>Enter</kbd> / <kbd>Ctrl</kbd>+<kbd>C</kbd><span>截图时复制</span></div>
+            <div class="hotkey"><kbd>Ctrl</kbd>+<kbd>S</kbd><span>截图另存到「图片\咕噜截图」</span></div>
+            <div class="hotkey"><kbd>Ctrl</kbd>+<kbd>L</kbd><span>滚动长图</span></div>
+            <div class="hotkey"><kbd>Ctrl</kbd>+<kbd>G</kbd><span>录制 GIF</span></div>
+            <div class="hotkey"><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd><span>撤销 / 重做标注</span></div>
+            <div class="hotkey"><kbd>Esc</kbd><span>取消 / 关闭</span></div>
+          </div>
+          <p class="hotkeys-note">快捷键都可以在「设置 · 快捷键」里直接按键重新录入；被其他软件占用时会明确提示。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">常见问题</p>
+          <h2>你可能想知道的</h2>
+        </div>
+        <div class="faq-grid">
+          <details open>
+            <summary>需要联网吗？会上传我的数据吗？</summary>
+            <p>完全不需要联网。程序默认零网络请求、无服务端、无账号，代码里没有 HttpClient / WebClient / Socket。只有你主动在「设置 · 对话」里填入自己的 OpenAI 兼容接口后，对话请求才会发往你自己填写的服务商。</p>
+          </details>
+          <details>
+            <summary>真的全部免费吗？</summary>
+            <p>是的。咕噜桌宠免费开源、无广告、无内购，所有功能都不收费。赞助完全自愿，不捐也照样全功能。</p>
+          </details>
+          <details>
+            <summary>会不会拖慢电脑？</summary>
+            <p>实测空闲内存约 115 MB（私有约 54 MB）、空闲 CPU 约 0.23%；默认使用软件渲染，在虚拟机、远程桌面和无独显的机器上也能稳定低占用。需要更顺滑可以在设置里打开硬件加速。</p>
+          </details>
+          <details>
+            <summary>为什么首次运行提示「未知发布者」？</summary>
+            <p>安装包与 exe 使用开发用自签名证书（<code>CN=GuluPet Dev</code>）签名，SmartScreen 对未购买商业代码签名证书的程序都会这样提示。把 <code>GuluPet-Dev.cer</code> 导入「受信任的根证书颁发机构」后提示会消失。</p>
+          </details>
+          <details>
+            <summary>怎么卸载？会留下东西吗？</summary>
+            <p>打开「设置 → 应用 → 已安装的应用 → GuluPet → 卸载」。安装目录、开始菜单 / 桌面快捷方式和卸载注册项都会一起清除；个人数据在 <code>%AppData%\GuluPet</code>，如需彻底清除可手动删除该目录。</p>
+          </details>
+          <details>
+            <summary>换电脑怎么迁移数据？</summary>
+            <p>在「设置 · 关于与数据」里导出备份（<code>.gpbak</code>，可选口令加密），在新电脑上导入即可恢复设置、养成、闹钟、番茄、待办、快捷目录等；导入前会自动备份当前数据。</p>
+          </details>
+          <details>
+            <summary>支持哪些 Windows 版本？</summary>
+            <p>Windows 10 1809 及以上 / Windows 11，x64。仅提供 x64 构建。</p>
+          </details>
+          <details>
+            <summary>可以自己做形象吗？</summary>
+            <p>可以。用「GuluPet.exe --make-skin-template &lt;目录&gt;」生成 10 个状态 × 2 帧的占位图与 skin.json，改好图后压成 zip，用「设置 · 形象管理」导入；也可以用可视化「形象工坊」选一个装着 PNG 的文件夹自动归类、预览并导出。示例包见仓库 <code>docs/samples/example-skin.zip</code>。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <img class="brand-mark" src="favicon.svg" width="36" height="36" alt="">
+          <span class="brand-name">咕噜桌宠<small>GuluPet</small></span>
+        </a>
+        <p>完全离线、零服务端、无账号的 Windows 桌面宠物。免费开源、无广告、无内购；所有功能都不收费。</p>
+      </div>
+      <nav class="footer-links" aria-label="页脚链接">
+        <h3>项目</h3>
+        <a href="https://github.com/flairamos/GuluPet" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/flairamos/GuluPet/releases" rel="noopener">Releases 下载</a>
+        <a href="https://github.com/flairamos/GuluPet/issues" rel="noopener">问题反馈</a>
+        <a href="https://github.com/flairamos/GuluPet#赞助支持完全自愿" rel="noopener">赞助支持（自愿）</a>
+      </nav>
+      <nav class="footer-links" aria-label="文档链接">
+        <h3>文档</h3>
+        <a href="https://github.com/flairamos/GuluPet#readme" rel="noopener">完整说明 README</a>
+        <a href="https://github.com/flairamos/GuluPet/blob/main/docs/RELEASE-NOTES.md" rel="noopener">更新日志</a>
+        <a href="https://github.com/flairamos/GuluPet/blob/main/docs/PERF.md" rel="noopener">性能实测</a>
+        <a href="https://github.com/flairamos/GuluPet/blob/main/docs/PRD-CHECKLIST.md" rel="noopener">PRD 对照清单</a>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© 2026 GuluPet · 咕噜桌宠 · 本页面通过 GitHub Pages 的 Deploy from a branch 部署（源：<code>main</code> / <code>/docs</code>）</p>
+    </div>
+  </footer>
+
+  <dialog id="lightbox" class="lightbox" aria-label="图片预览">
+    <button class="lightbox-close" type="button" aria-label="关闭预览">×</button>
+    <img id="lightbox-img" alt="">
+    <p id="lightbox-caption"></p>
+  </dialog>
+
+  <script src="site.js"></script>
+</body>
+</html>
