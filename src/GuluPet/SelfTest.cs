@@ -5,6 +5,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Microsoft.Win32;
 using GuluPet.Core;
 using GuluPet.Files;
 using GuluPet.Pet;
@@ -50,6 +51,7 @@ namespace GuluPet
             CheckBehaviors();
             CheckWorkshop();
             CheckI18n();
+            CheckAutoStart();
             CheckFinalExtras();
 
             Line(new string('-', 62));
@@ -899,6 +901,87 @@ namespace GuluPet
             if (string.IsNullOrEmpty(s)) return false;
             foreach (var ch in s) if (ch > 127) return false;
             return true;
+        }
+
+        /// <summary>开机自启：命令拼接、StartupApproved 禁用标记清理、Run 项增删（只在临时注册表键里演练）。</summary>
+        private static void CheckAutoStart()
+        {
+            try
+            {
+                string exe = @"C:\Program Files\GuluPet\GuluPet.exe";
+                string cmd = SettingsService.BuildAutoStartCommand(exe);
+                string quoted = SettingsService.BuildAutoStartCommand("  \"" + exe + "\"  ");
+                Assert("自启：命令行带引号与 --startup", cmd == "\"" + exe + "\" --startup" && quoted == cmd);
+
+                Assert("自启：StartupApproved 02/06 视为启用，03 视为禁用",
+                    !SettingsService.IsStartupApprovedBlocked(new byte[] { 0x02, 0, 0, 0 }) &&
+                    !SettingsService.IsStartupApprovedBlocked(new byte[] { 0x06, 0, 0, 0 }) &&
+                    SettingsService.IsStartupApprovedBlocked(new byte[] { 0x03, 0, 0, 0 }));
+
+                string actualExe = AppPaths.ExePath;
+                Assert("自启：当前 ExePath 指向 GuluPet.exe 且存在",
+                    string.Equals(Path.GetFileName(actualExe), "GuluPet.exe", StringComparison.OrdinalIgnoreCase) &&
+                    File.Exists(actualExe));
+            }
+            catch (Exception ex) { Assert("自启：命令/路径", false); Line("    异常: " + ex.Message); }
+
+            string root = @"Software\GuluPetSelfTest\" + Guid.NewGuid().ToString("N");
+            string runKey = root + @"\Run";
+            string approvedKey = root + @"\Approved\Run";
+            string approved32Key = root + @"\Approved\Run32";
+            string valueName = "GuluPet";
+            string exePath = @"C:\Program Files\GuluPet\GuluPet.exe";
+            string expected = SettingsService.BuildAutoStartCommand(exePath);
+            byte[] disabledMark = { 0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+            try
+            {
+                // 模拟：Run 里是旧路径，StartupApproved 里还留着被任务管理器/清理软件禁用的标记
+                using (var k = Registry.CurrentUser.CreateSubKey(runKey))
+                    k.SetValue(valueName, "\"C:\\Old\\GuluPet.exe\" --startup");
+                using (var k = Registry.CurrentUser.CreateSubKey(approvedKey))
+                    k.SetValue(valueName, disabledMark, RegistryValueKind.Binary);
+                using (var k = Registry.CurrentUser.CreateSubKey(approved32Key))
+                    k.SetValue(valueName, disabledMark, RegistryValueKind.Binary);
+
+                Assert("自启：旧路径或被禁用标记存在时判定为未启用",
+                    !SettingsService.IsAutoStartEnabledAt(runKey, approvedKey, approved32Key, valueName, expected));
+
+                SettingsService.ApplyAutoStartRegistry(true, exePath, runKey, approvedKey, approved32Key, valueName);
+                bool approvalCleared;
+                using (var k = Registry.CurrentUser.OpenSubKey(approvedKey, false))
+                    approvalCleared = k == null || k.GetValue(valueName) == null;
+                using (var k = Registry.CurrentUser.OpenSubKey(approved32Key, false))
+                    approvalCleared = approvalCleared && (k == null || k.GetValue(valueName) == null);
+                Assert("自启：启用后写入当前 exe 并清掉两处 StartupApproved 禁用标记",
+                    SettingsService.IsAutoStartEnabledAt(runKey, approvedKey, approved32Key, valueName, expected) &&
+                    approvalCleared);
+
+                // 再被外部标记禁用一次，重新启用仍应清掉
+                using (var k = Registry.CurrentUser.OpenSubKey(approvedKey, true))
+                    k.SetValue(valueName, disabledMark, RegistryValueKind.Binary);
+                bool blockedAgain = !SettingsService.IsAutoStartEnabledAt(runKey, approvedKey, approved32Key, valueName, expected);
+                SettingsService.ApplyAutoStartRegistry(true, exePath, runKey, approvedKey, approved32Key, valueName);
+                Assert("自启：被外部禁用后重新启用可恢复",
+                    blockedAgain &&
+                    SettingsService.IsAutoStartEnabledAt(runKey, approvedKey, approved32Key, valueName, expected));
+
+                SettingsService.ApplyAutoStartRegistry(false, exePath, runKey, approvedKey, approved32Key, valueName);
+                bool valueGone;
+                using (var k = Registry.CurrentUser.OpenSubKey(runKey, false))
+                    valueGone = k == null || k.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) == null;
+                Assert("自启：关闭后移除 Run 值并判定为未启用",
+                    valueGone &&
+                    !SettingsService.IsAutoStartEnabledAt(runKey, approvedKey, approved32Key, valueName, expected));
+            }
+            catch (Exception ex)
+            {
+                Assert("自启：注册表演练", false);
+                Line("    异常: " + ex.Message);
+            }
+            finally
+            {
+                try { Registry.CurrentUser.DeleteSubKeyTree(root, false); } catch { }
+            }
         }
 
         /// <summary>收尾阶段的补充校验：模板生成、ICS 折行/UTC、备份版本守卫、CSV 列数、i18n 完整性。</summary>

@@ -60,7 +60,19 @@ namespace GuluPet.Core
 
         public static string ExePath
         {
-            get { return Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "GuluPet.exe"); }
+            get
+            {
+                var p = Environment.ProcessPath;
+                if (!string.IsNullOrWhiteSpace(p))
+                {
+                    // 用 `dotnet GuluPet.dll` 启动时 ProcessPath 是 dotnet.exe，不能写进开机启动项
+                    if (!string.Equals(Path.GetFileName(p), "dotnet.exe", StringComparison.OrdinalIgnoreCase))
+                        return p;
+                }
+                var local = Path.Combine(AppContext.BaseDirectory, "GuluPet.exe");
+                if (File.Exists(local)) return local;
+                return string.IsNullOrWhiteSpace(p) ? local : p;
+            }
         }
 
         public static string StartMenuShortcut

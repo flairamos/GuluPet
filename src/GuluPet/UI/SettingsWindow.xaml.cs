@@ -85,6 +85,8 @@ namespace GuluPet.UI
                 FullscreenChk.IsChecked = c.AutoHideFullscreen;
                 HardwareChk.IsChecked = c.HardwareRendering;
                 WorkModeChk.IsChecked = c.WorkMode;
+                if (c.LaunchOnStartup && !App.Settings.IsAutoStartEnabled())
+                    App.Settings.SetAutoStart(true);   // 启动项被外部删除/禁用时，打开设置页顺手修复
                 AutoStartChk.IsChecked = c.LaunchOnStartup;
                 LocalStatsChk.IsChecked = c.LocalStats;
 
@@ -475,6 +477,8 @@ namespace GuluPet.UI
             bool wasWorkMode = App.Settings.Current.WorkMode;
             bool wasAutoStart = App.Settings.Current.LaunchOnStartup;
             bool wasHardware = App.Settings.Current.HardwareRendering;
+            bool autoStartClick = ReferenceEquals(sender, AutoStartChk);
+            bool wantAutoStart = AutoStartChk.IsChecked == true;
             Apply(c =>
             {
                 c.AlwaysOnTop = TopmostChk.IsChecked == true;
@@ -499,7 +503,7 @@ namespace GuluPet.UI
                 c.AutoStartNextPhase = AutoNextChk.IsChecked == true;
                 c.FocusSound = FocusSoundChk.IsChecked == true;
                 c.WorkMode = WorkModeChk.IsChecked == true;
-                c.LaunchOnStartup = AutoStartChk.IsChecked == true;
+                c.LaunchOnStartup = wantAutoStart;
                 c.LocalStats = LocalStatsChk.IsChecked == true;
                 c.AlarmSound = SoundChk.IsChecked == true;
                 c.SleepWake = SleepWakeChk.IsChecked == true;
@@ -508,7 +512,18 @@ namespace GuluPet.UI
                 c.PreviewBeforeOrganize = PreviewChk.IsChecked == true;
                 c.AutoOrganizeIdle = AutoOrgChk.IsChecked == true;
             });
-            if (App.Settings.Current.LaunchOnStartup != wasAutoStart) App.Settings.SetAutoStart(App.Settings.Current.LaunchOnStartup);
+            if (autoStartClick || App.Settings.Current.LaunchOnStartup != wasAutoStart)
+            {
+                if (!App.Settings.SetAutoStart(wantAutoStart))
+                {
+                    string err = App.Settings.LastAutoStartError ?? "未知错误";
+                    AutoStartChk.IsChecked = wasAutoStart;
+                    App.Settings.Update(c => c.LaunchOnStartup = wasAutoStart);
+                    ConfirmWindow.Ask("开机自启设置失败",
+                        "无法修改 Windows 开机启动项，请检查安全软件是否拦截了启动项写入后重试。\n" + err,
+                        "知道了");
+                }
+            }
             if (App.Settings.Current.ClickThrough) App.NotifyClickThroughOn();
             if (App.Settings.Current.HardwareRendering != wasHardware && App.Pet != null)
                 App.Pet.Say("渲染模式改动会在下次启动生效。", 3600);

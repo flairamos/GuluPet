@@ -104,7 +104,7 @@
 |---|---|
 | <img src="docs/screenshots/35-settings-chat.png" width="260"> | <img src="docs/screenshots/38-settings-backup.png" width="260"> |
 
-> 全部截图都是当前版本（v1.1.0）实拍，按界面重新编号；中文版为主，英文界面可通过设置里的语言按钮随时切换。
+> 全部截图都是当前版本（v1.1.1）实拍，按界面重新编号；中文版为主，英文界面可通过设置里的语言按钮随时切换。
 
 ---
 
