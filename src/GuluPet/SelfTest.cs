@@ -518,6 +518,12 @@ namespace GuluPet
                 bool ok2 = Interop.HotKeyManager.TryParse("F1", out mods, out vk, out why) && mods == 0;
                 bool ok3 = !Interop.HotKeyManager.TryParse("Ctrl+NoSuchKey", out mods, out vk, out why);
                 Assert("快捷键解析：组合键/单键/非法键", ok1 && ok2 && ok3);
+
+                var def = new Core.AppSettings();
+                bool ok4 = def.HotKeyCapture == "F1" && def.HotKeyPin == "F3" &&
+                           Interop.HotKeyManager.Normalize(def.HotKeyCapture) == "F1" &&
+                           Interop.HotKeyManager.Normalize(def.HotKeyPin) == "F3";
+                Assert("快捷键：默认 F1 截图 / F3 贴图不串键", ok4);
             }
             catch (Exception ex) { Assert("快捷键解析", false); Line("    异常: " + ex.Message); }
         }
@@ -596,9 +602,12 @@ namespace GuluPet
         {
             try
             {
+                // 用将来的日期，避免固定日期过期后被 ToAlarms 当成已过期事件过滤掉
+                string stampOnce = DateTime.Today.AddDays(7).ToString("yyyyMMdd") + "T140000";
+                string stampWeekly = DateTime.Today.AddDays(8).ToString("yyyyMMdd") + "T093000";
                 string ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" +
-                             "BEGIN:VEVENT\r\nSUMMARY:项目评审\r\nDTSTART:20261220T140000\r\nEND:VEVENT\r\n" +
-                             "BEGIN:VEVENT\r\nSUMMARY:每周站会\r\nDTSTART:20261221T093000\r\n" +
+                             "BEGIN:VEVENT\r\nSUMMARY:项目评审\r\nDTSTART:" + stampOnce + "\r\nEND:VEVENT\r\n" +
+                             "BEGIN:VEVENT\r\nSUMMARY:每周站会\r\nDTSTART:" + stampWeekly + "\r\n" +
                              "RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR\r\nEND:VEVENT\r\n" +
                              "END:VCALENDAR\r\n";
                 var events = Calendar.IcsImporter.Parse(ics);

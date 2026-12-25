@@ -12,7 +12,7 @@
   构建（需要 WiX 5 + UI 扩展）：
     wix extension add WixToolset.UI.wixext/5.0.2
     wix build installer\GuluPet.wxs -ext WixToolset.UI.wixext -arch x64 -culture zh-CN ^
-      -d SourceDir=dist\GuluPet -d ProductVersion=1.1.1 -o dist\GuluPet.msi
+      -d SourceDir=dist\GuluPet -d ProductVersion=1.1.2 -o dist\GuluPet.msi
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">

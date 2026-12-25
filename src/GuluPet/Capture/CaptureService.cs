@@ -157,15 +157,16 @@ namespace GuluPet.Capture
             _lastRect = r.Rect;
         }
 
-        /// <summary>F3：有上次截图就直接贴，没有就先截图。</summary>
+        /// <summary>F3：贴出最近一次截图；没有可贴的图时只提示，绝不触发截图。</summary>
         public static void PinLast()
         {
-            if (_lastImage == null)
+            var image = _lastImage;
+            if (image == null)
             {
-                StartCapture();
+                Say("还没有可贴的截图：先按 F1 截一张，再按贴图键。", 3000);
                 return;
             }
-            PinImage(_lastImage, _lastRect.X + 24, _lastRect.Y + 24);
+            PinImage(image, _lastRect.X + 24, _lastRect.Y + 24);
         }
 
         public static void PinImage(BitmapSource image, int screenX, int screenY)
